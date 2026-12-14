@@ -1,0 +1,517 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,xcolor,graphicx,enumitem,tabularx}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{20444C}
+\definecolor{berry}{HTML}{853551}
+\hypersetup{colorlinks=true,linkcolor=berry,citecolor=berry,urlcolor=ink,
+  pdftitle={Anytime comparison of overlapping forecasts},pdfauthor={Anonymous}}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\given}{\mid}
+\newcommand{\e}{\mathrm e}
+\newcommand{\LL}{\log\log}
+\newcommand{\xlo}{\underline{x}}
+\newcommand{\xhi}{\overline{x}}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
+\setlength\emergencystretch{2em}
+\allowdisplaybreaks
+\newenvironment{goal}{\par\smallskip\noindent\itshape\color{ink}}{\par\smallskip}
+\begin{document}
+\noindent{\color{berry}\sffamily\small RESEARCH NOTE\quad/\quad 14 DECEMBER 2026}
+\par\medskip
+\noindent{\color{ink}\sffamily\bfseries\LARGE Anytime comparison of overlapping forecasts\par}
+\medskip
+\noindent{\large Valid monitoring when forecasts are scored days after they are made\par}
+\medskip
+\noindent Anonymous\\
+{\small Version 0.1.0-candidate\quad DOI~\href{https://doi.org/10.5281/zenodo.25215361}{10.5281/zenodo.25215361}}
+\bigskip
+
+\noindent\textbf{Abstract.}
+Two forecasters predict an event $h$ days ahead, every day. Each prediction is scored only when its event resolves, so at any moment $h-1$ predictions are still open and the daily score differences overlap. We study anytime-valid inference for the average expected score difference, measured with the information each forecaster had when the prediction was made. Four findings follow. (i) A weak-null $p$-process in the online supplement of Choe and Ramdas's \emph{Operations Research} paper (equation~(EC.68); (94) in the arXiv version~6 manuscript) combines separate running maxima over the $h$ interleaved daily streams. We give a deterministic family of null laws, for every lag $h\ge2$ and every fixed positive tilt, under which it falls below any given level with probability one. (ii) A pooled confidence sequence, with an explicit allowance for predictions still open, is valid at every stopping time under arbitrary dependence. (iii) On the scale of the law of the iterated logarithm, the best worst-case leading width is $(\sum_k\sqrt{V^{(k)}})\sqrt{2\LL V}$, where $V^{(k)}$ is the accumulated squared residual in daily stream $k$. Equal-weight pooling attains it only when the streams are balanced; splitting the error budget across streams, or a weighted pooled version, attains it always. (iv) For irregular deterministic delays we give the exact worst-case sub-Gaussian variance, a coefficient-2 version of Vovk's fixed-time bound with matching normal-tail lower bound, and exact conditions under which any method can learn the expected performance. On archived precipitation forecasts, pooling narrows 95\% intervals by a median of 11.5\% during daily monitoring at leads of 2--5 days. Almost all of this comes from not splitting the error level $\alpha$ into $h$ parts. No delayed comparison's final interval excluded zero. This note is AI-assisted and internally checked. It has not been peer reviewed, and it has not been formalised in a proof assistant.
+
+
+\section{Introduction}\label{sec:intro}
+\begin{goal}This section explains who meets the problem, why overlapping horizons break naive sequential tests, and what this note adds and does not add.\end{goal}
+
+\paragraph{Who meets this problem.}
+Weather services compare a new post-processing method with the current one using daily precipitation forecasts at leads of one to ten days. Epidemic forecast hubs score weekly case forecasts at horizons of one to four weeks. Risk desks compare multi-day value-at-risk models. In each case forecasters issue a prediction every period for an outcome $h$ periods ahead. The analyst wants to watch the running comparison and stop when the evidence is clear, without inflating the error rate. Anytime-valid methods such as confidence sequences and e-processes \cite{H,RGVS} allow exactly this kind of continuous monitoring. For one-step forecasts they are now routine \cite{HZ,CR}.
+
+\paragraph{Why overlap breaks naive tests.}
+With lag $h$, a forecast made today is scored $h$ days later. Meanwhile $h-1$ older forecasts are still open, and the information that resolves them may already be arriving. A sequential test that treats the daily score differences as a sequence of fair bets stakes money on today's forecast while the outcome is partly visible. Henzi and Ziegel \cite{HZ,HZc} showed that averaging valid one-step processes over the $h$ interleaved daily streams can fail if one stops at a data-dependent time rather than $h-1$ days later. Two standard repairs exist. One splits the data into the $h$ streams of forecasts made $h$ days apart, which do not overlap, and combines them \cite{AHZ,CR}. The other states the hypothesis stream by stream \cite{CR26}. Choe and Ramdas \cite{CR} also asked for a \emph{weak} null about the average over all streams, and for a tight confidence sequence for that average.
+
+\paragraph{What is new.}
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt]
+\item A deterministic family of null laws under which the weak-null $p$-process~(EC.68) of \cite[online supplement]{CR} and its calibrated e-process~(EC.69) reject with certainty, for every lag $h\ge2$ and every fixed tilt $0<\lambda<1/c$ (Proposition~\ref{prop:fail}). The same aggregation appears in two software options (Section~\ref{sec:fail}).
+\item A pooled supermartingale with an explicit floor for forecasts still open (Theorem~\ref{th:main}). It gives confidence sequences and weak-null e-processes that are valid at every stopping time, with no unknown inputs. The averaging over streams follows \cite{AHZ,CR}. The new parts are the geometric-mean exponent with per-stream weights and the pending floor.
+\item The sharp worst-case constant on the iterated-logarithm scale for every residue-variance profile (Theorems~\ref{th:upper} and~\ref{th:lower}, Lemma~\ref{lem:lower}). This includes a lower bound over \emph{all} interval procedures with data-dependent centres. It answers the ``tight'' part of the question of \cite{CR} in the worst-case sense, and shows when pooling helps or hurts.
+\item For irregular deterministic delay schedules: the exact worst-case variance proxy (Theorem~\ref{th:schedule}); the coefficient~2 in Vovk's fixed-time bound \cite{V}, with a matching lower bound (Corollary~\ref{cor:vovk}); a necessary and sufficient strong-law criterion for growing delays (Theorem~\ref{th:slln}); and an exact characterisation of the schedules under which any estimator can learn the expected performance (Theorem~\ref{th:hit}).
+\item A replay on archived precipitation forecasts that compares like with like during monitoring (Section~\ref{sec:weather}, Figure~\ref{fig:weather}).
+\end{enumerate}
+
+\paragraph{What is not claimed.}
+The width results are worst-case statements over all dependence structures. They do not promise the narrowest interval on every data set, and less conservative methods may exist under extra assumptions. The counterexample concerns the specific equations~(EC.68)--(EC.69) of Proposition~EC.6 in the online supplement of \cite{CR}, equations (94)--(95) in the arXiv version~6 manuscript. It does not concern the period-wise null, the one-step results, or the common-time minimum~(EC.67) of that paper. The weather section is descriptive. It assesses neither real-world coverage nor power. No priority is claimed for splitting by stream, for accounting for pending bets, for empirical-Bernstein supermartingales, or for the repeated-block example of \cite[Proposition~5]{V}.
+
+\paragraph{Roadmap.}
+Section~\ref{sec:setting} fixes the model and gives a heuristic. Section~\ref{sec:fail} presents the counterexample. Section~\ref{sec:pooled} constructs the pooled confidence sequence. Section~\ref{sec:width} establishes how narrow any anytime interval can be. Section~\ref{sec:schedules} treats irregular delays. Section~\ref{sec:weather} reports the weather replay. Section~\ref{sec:guide} gives practitioner guidance, and Section~\ref{sec:limits} states limitations. Appendix~\ref{app:proofs} contains the long estimates.
+
+\paragraph{Plain-English summary.}
+If you score forecasts only after their outcomes arrive, you can still watch the comparison every day. You must, however, allow for the forecasts that are still open, and you must not let each of the $h$ daily streams keep its own best moment in the past. A test that does so can be fooled with certainty. The pooled interval in this note handles both issues. Its width is within the best possible factor in the worst case when the $h$ streams carry similar amounts of information. When they do not, run one interval per stream and add them up. On real precipitation forecasts the pooled interval was about a tenth narrower, mainly because it does not split the error budget.
+
+\begin{table}[ht]\centering\small
+\caption{Claims, where they are proved, and how they were checked. ``Exact check'' means a computation in \texttt{code/check\_exact.py}; ``replay'' means \texttt{code/weather\_replay.py}.}\label{tab:claims}
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}p{2.6cm}X@{}}
+\toprule
+Claim & Where & Status\\
+\midrule
+Separate maxima reject with certainty under the weak null & Prop.~\ref{prop:fail} & Proof; exact prefix sums and 50-digit peaks for $h=2,\dots,6$; independent audit\\
+Pooled process is a full-filtration supermartingale & Thm.~\ref{th:main} & Proof; exact optimal stopping on binary trees ($h=2,3$)\\
+Worst-case LIL constant $(\sum_k\sqrt{V^{(k)}})\sqrt{2\LL V}$ & Thms.~\ref{th:upper},~\ref{th:lower}, Lemma~\ref{lem:lower} & Proof; independent audit\\
+Exact variance proxy $C_*$ & Thm.~\ref{th:schedule} & Proof; KKT witness $3+2\sqrt2$\\
+Coefficient 2 in the fixed-time bound & Cor.~\ref{cor:vovk} & Proof; exact binomial tails\\
+Strong law iff~\eqref{eq:slln} & Thm.~\ref{th:slln} & Proof\\
+Learnability iff hitting condition & Thm.~\ref{th:hit} & Proof\\
+Weather widths & Sec.~\ref{sec:weather} & Replay of 20 public files with hash checks\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]\centering\small
+\caption{Notation. Symbols introduced inside a proof are local to that proof.}\label{tab:notation}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+$h$ & lag: forecast $i$ is made at time $i-1$ and scored at time $i+h-1$\\
+$\F_t$ & all information available at time $t$\\
+$X_i$, $[\xlo_i,\xhi_i]$, $d_i$, $c$ & score difference of forecast $i$; its range known at issue; range length $d_i\le c$\\
+$\mu_i$ & $\E[X_i\given\F_{i-1}]$, the expected difference given what the forecasters knew\\
+$S_n$, $D_n$, $U_n$ & $\sum_{i\le n}X_i$, $\sum_{i\le n}\mu_i$, and $S_n-D_n$\\
+$\Delta_t$ & target $D_n/n$ at time $t=n+h-1$\\
+$k$, $V^{(k)}_n$ & residue class (``daily stream'') $i\bmod h$; $\sum_{i\le n,\,i\equiv k}(X_i-\gamma_i)^2$\\
+$\gamma_i$, $V_n$ & predictor of $X_i$ known at issue; $V_n=\sum_k V^{(k)}_n$\\
+$P_t$ & forecasts open at time $t$: issued before $t$, scored after $t$\\
+$\phi$, $\psi_c$ & $\phi(z)=z-\log(1+z)$; $\psi_c(\lambda)=\phi(-c\lambda)/c^2$\\
+$\lambda$, $\theta_k$, $\beta$ & tilt; stream weights with $\sum_k\theta_k=1$; pooled tilt $\beta=\theta_k\lambda_k$\\
+$\omega_j$, $B^\sigma_t$, $R_t$ & prior weights; one-sided boundary for sign $\sigma\in\{-1,1\}$; half-width\\
+$s_i$, $r_i$, $Y_i$, $\nu_i$, $\kappa_i$ & Section~\ref{sec:schedules}: issue time, settlement time, outcome, issue-time mean, sub-Gaussian scale\\
+$w_i$, $W_t$, $C_t$, $C_*$ & weights, centred sum, variance proxy, optimal proxy\\
+$h_i$, $T_n$, $M_\ell(\eta)$ & delay of observation $i$; target average; hitting number of epoch $\ell$\\
+$p_i$, $q_i$, $y$, $\Sigma_t$, $\rho$ & Section~\ref{sec:weather}: forecasts, outcome, $\sum|p_i-q_i|^2$, prior precision\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Setting and heuristic}\label{sec:setting}
+\begin{goal}This section states the model and the target, and explains in words why the pooled construction works.\end{goal}
+
+Let $(\F_t)_{t\ge0}$ be the full data filtration in discrete time. Forecast pair $i=1,2,\ldots$ is issued at time $i-1$ with information $\F_{i-1}$. Its score difference $X_i$ (larger favours the first forecaster) becomes known at time $i+h-1$, so $X_i$ is $\F_{i+h-1}$-measurable. Information about $X_i$ may arrive before that time. We assume that $X_i\in[\xlo_i,\xhi_i]$, where the end points are $\F_{i-1}$-measurable and $d_i=\xhi_i-\xlo_i\le c$ for a fixed $c>0$. Put $\mu_i=\E[X_i\given\F_{i-1}]$ and
+\[
+ S_n=\sum_{i=1}^nX_i,\qquad D_n=\sum_{i=1}^n\mu_i,\qquad U_n=S_n-D_n,\qquad t=n+h-1 .
+\]
+The target at time $t$ is $\Delta_t=D_n/n$, the quantity in \cite[(EC.41); arXiv v6 (67)]{CR} (there written $\Delta^{(h)}_t$, with time indexed by settlement). A $1-\alpha$ \emph{confidence sequence} is a sequence of intervals that covers all these random targets on one event of probability at least $1-\alpha$. It therefore remains valid at any data-dependent stopping time. The one-sided \emph{weak null} says $D_n\le0$ for every $n$, almost surely. In words, the second forecaster is never behind on average, although on individual days of the week it may be. An \emph{e-process} for the full filtration is a nonnegative adapted process whose expected value at every almost surely finite stopping time is at most one under the null.
+
+Let $\gamma_i\in[\xlo_i,\xhi_i]$ be any $\F_{i-1}$-measurable predictor of $X_i$. For example, take a running mean of the scores already resolved at issue, with indices $j\le i-h$, projected onto $[\xlo_i,\xhi_i]$. Nothing requires stationarity, independence or a common conditional mean. Write $k(i)$ for the residue of $i$ modulo $h$. The $h$ \emph{streams} $\{i:k(i)=k\}$ consist of forecasts issued $h$ days apart. Within one stream each forecast is scored exactly when the next is issued, so a stream is an ordinary sequence of one-step bets.
+
+\paragraph{Heuristic.}
+Within each stream, the classical betting construction gives a nonnegative supermartingale \cite{H,WSR}. A single stream uses only $1/h$ of the data. Averaging the $h$ stream processes uses all of it, as in \cite{AHZ,CR}. To turn the average into an interval for the pooled target, we bound it below by a geometric mean, which is linear in the pooled sum $U_n$. At an arbitrary time each stream has at most one forecast still open, and its unresolved factor has an explicit lower bound. Multiplying by that bound gives a computable process that remains dominated by a supermartingale at every time. Counterexamples arise if one skips either step: keeping the separate streams' own best past moments (Section~\ref{sec:fail}), or ignoring the open forecasts (Remark~\ref{rem:pending}).
+
+\section{Separate running maxima can reject with certainty}\label{sec:fail}
+\begin{goal}This section shows that the weak-null $p$-process (EC.68) of \cite{CR} does not control the error rate, and locates the step that fails.\end{goal}
+
+The lagged-forecast material of \cite{CR} is in Section~EC.5 of the journal's online supplement (pp.~ec15--ec21), and also in Appendix~E of the arXiv version~6 manuscript. The two print the same construction; only the numbering differs. In the supplement (with arXiv version~6 numbers in parentheses), (EC.42) is the weak null (68), (EC.43) the offset sets (69), (EC.46) the per-offset e-process (72), (EC.50) the calibrator (76), and Proposition~EC.6 (Proposition~6) contains the minimum (EC.67) (93), the $p$-process (EC.68) (94) and its calibration (EC.69) (95). Statements below concern these printed equations. For a fixed tilt $0<\lambda<1/c$ put
+\[
+ \psi_c(\lambda)=\frac{-\log(1-c\lambda)-c\lambda}{c^2},\qquad
+ E_k(n)=\exp\!\!\sum_{\substack{i\le n\\ k(i)=k}}\{\lambda X_i-\psi_c(\lambda)(X_i-\gamma_i)^2\}.
+\]
+The quantity in (EC.68) is
+\begin{equation}\label{eq:psep}
+ p_{\rm sep}(n)=\max_k\left(1\wedge\frac{1}{\max_{n'\le n}E_k(n')}\right).
+\end{equation}
+Each stream keeps its own historical maximum, and the maximum over streams is taken afterwards. The printed (EC.43) starts offset $k$ at issue $k+1$ and so omits issue~1. Our examples begin with $h$ tied issues and therefore work under either convention.
+
+\begin{proposition}[Probability-one rejection under the weak null]\label{prop:fail}
+Fix $h\ge2$, $c=1$, $\gamma_i=0$ and a tilt $0<\lambda<1$. For every $\alpha\in(0,1)$ there is a finite deterministic run of score differences satisfying the weak null, realisable as Brier score differences of binary forecasts, at whose end $p_{\rm sep}\le\alpha$ with probability one. Consequently any unbounded nonincreasing $p$-to-e calibrator applied to~\eqref{eq:psep}, including the calibrator \cite[(EC.50)]{CR} from \cite{VW21}, attains arbitrarily large values with certainty under the weak null.
+\end{proposition}
+
+\begin{proof}
+Choose $0<\varepsilon\le1/2$ with $g_+=\lambda\varepsilon-\psi_1(\lambda)\varepsilon^2>0$, which is possible since $\psi_1(\lambda)\varepsilon^2=O(\varepsilon^2)$. Put $g_-=\lambda\varepsilon+\psi_1(\lambda)\varepsilon^2$ and fix an integer $J>g_-/g_+$. A score difference $+\varepsilon$ adds $g_+$ to the log of its stream's process and $-\varepsilon$ subtracts $g_-$. The forecasts $\tfrac12\pm\tfrac\varepsilon2$ with reward $-(\text{forecast}-y)^2$ give differences $\pm\varepsilon$ for binary $y$, and equal forecasts give zero. Group issues into rounds of $h$ consecutive issues, the $j$-th issue of a round lying in stream $j$. Take the rounds
+\begin{enumerate}[leftmargin=1.6em,itemsep=0pt]
+\item one round of zeros (this neutralises the indexing of (EC.43));
+\item one round in which stream 1 receives $-\varepsilon$ and the others zero;
+\item phase 1: $m$ rounds in which stream 1 receives $+\varepsilon$ and stream 2 receives $-\varepsilon$;
+\item phase 2: $Jm$ rounds in which stream 2 receives $+\varepsilon$ and stream 1 receives $-\varepsilon$;
+\item phase $j=3,\ldots,h$: $m$ rounds in which stream $j$ receives $+\varepsilon$ and stream $j-1$ receives $-\varepsilon$;
+\end{enumerate}
+and tie all later forecasts. Outcomes are deterministic, so $\mu_i=X_i$ and $D_n=S_n$. After item~2 every completed round has total $-\varepsilon$, and within a round the partial totals lie in $\{-2\varepsilon,-\varepsilon,0\}$. Hence $D_n\le0$ for every $n$, and the weak null holds. The running maxima of the stream log-processes are $\max(0,mg_+-g_-)$ for stream~1, $m(Jg_+-g_-)$ for stream~2 and $mg_+$ for streams $3,\ldots,h$. All grow linearly in $m$. Choose $m$ with every peak at least $\log(1/\alpha)$. Then $p_{\rm sep}\le\alpha$ at the last settlement, whatever happens. An unbounded calibrator diverges as its argument tends to zero.
+\end{proof}
+
+For example, with $h=2$, $\lambda=\varepsilon=1/2$ and the slightly different arrangement of the original note (pairs $(-,+)$ repeated $m$ times, then $(-,-)$, then $(+,-)$ repeated $3m$ times), the two peaks are $4.03426$ and $5.83877$ at $m=20$. At the last settlement $p_{\rm sep}=0.0176987$ with certainty, and the calibrator (EC.50) gives $3.16228$. Table~\ref{tab:fail} lists the length needed for $p_{\rm sep}\le0.01$ under the construction of the proof.
+
+\begin{table}[ht]\centering\small
+\caption{Construction of Proposition~\ref{prop:fail} with $\varepsilon=1/2$: smallest phase length $m$ giving $p_{\rm sep}\le0.01$ with certainty, and the number of issues for $h=2$ and $h=6$ (exact prefix sums, 50-digit logarithms; \texttt{outputs/check\_exact.txt}).}\label{tab:fail}
+\begin{tabular}{rrrrr}
+\toprule
+$\lambda$ & $J$ & $m$ & issues, $h=2$ & issues, $h=6$\\
+\midrule
+0.1 & 2 & 101 & 610 & 4{,}254\\
+0.5 & 2 & 44 & 268 & 1{,}860\\
+0.9 & 9 & 55 & 1{,}104 & 4{,}632\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{With observation noise.}
+The failure does not need deterministic outcomes. In the $h=2$ example let the outcomes at $+$ and $-$ positions be independent with success probabilities $0.9$ and $0.1$, revealed at settlement. Then $D_n$ is $0.8$ times its deterministic counterpart and remains nonpositive. The two log peaks divided by $m$ converge in probability to positive limits, so the rejection probability tends to one. In simulation the test rejected at level $0.05$ in 199 of 200 runs at $m=50$ and in all 200 runs at $m=200$ and $m=800$.
+
+\paragraph{Where the argument needs more.}
+At every fixed time, some stream has a nonpositive expected cumulative difference, because the streams' differences add up to $D_n\le0$. Validity of~\eqref{eq:psep} would need one stream with this property at all earlier times too. Passing from ``at each time some stream'' to ``some stream at all times'' interchanges two quantifiers, and the construction shows that the interchange fails. No function of the separate historical peaks that rejects whenever all of them are high can be valid here. The period-wise null, the one-step results and the common-time minimum~(EC.67) are different statistics and are not affected by this example. We make no claim about~(EC.67).
+
+\paragraph{Software options with the same aggregation.}
+In \texttt{comparecast} 1.0.0 \cite{ccsoft}, function \texttt{eprocess\_expm} with \texttt{lagged\_null="w"} uses the separate running maxima, then calibrates. In \texttt{seqcomp} 0.3.0 \cite{seq}, function \texttt{eprocess\_lag} with \texttt{null="w"} has the same aggregation. The default options in both test the period-wise null, a different hypothesis. We transcribed the relevant formulae from the source code; we did not execute the installed packages. On the $h=2$ example with $m=100$ (804 issues), the transcriptions give calibrated values of about 38{,}477 and 38{,}492 after the packages' clipping of each stream maximum at $10^7$. The proof of Proposition~\ref{prop:fail} does not depend on software or on numerical rounding.
+
+\section{A pooled confidence sequence}\label{sec:pooled}
+\begin{goal}This section builds a computable process that is dominated by a supermartingale for the full filtration, and inverts it into confidence sequences and weak-null e-processes.\end{goal}
+
+At time $t$ let $P_t=\{i: i-1<t<i+h-1\}$ be the forecasts strictly between issue and settlement. A forecast issued at time $t$ is not yet in $P_t$. On a continuous schedule $|P_t|=h-1$ after the first settlement, and each stream contains at most one member of $P_t$. For $\sigma\in\{-1,1\}$, a stream $k$ and a tilt $0<\lambda<1/c$ define
+\[
+ \phi(z)=z-\log(1+z),\qquad
+ Q^{(k)}_n(\lambda)=\sum_{\substack{i\le n\\k(i)=k}}\phi\big(\sigma\lambda(X_i-\gamma_i)\big),\qquad
+ K^{(k)}_t(\lambda)=\sum_{\substack{i\in P_t\\k(i)=k}}-\log(1-\lambda d_i).
+\]
+We suppress $\sigma$ in $Q$. One may replace $d_i$ in $K$ by $c$, which needs no knowledge of the open forecasts. Empty sums are zero, and time starts at zero.
+
+\begin{theorem}[Pooled supermartingale]\label{th:main}
+Fix a sign $\sigma$, weights $\theta_1,\ldots,\theta_h>0$ with $\sum_k\theta_k=1$, and $\beta>0$ with $\lambda_k:=\beta/\theta_k<1/c$ for every $k$. With $n=(t-h+1)_+$, the process
+\begin{equation}\label{eq:L}
+ L_t=\exp\Big\{\sigma\beta U_n-\sum_{k}\theta_k\big[Q^{(k)}_n(\lambda_k)+K^{(k)}_t(\lambda_k)\big]\Big\}
+\end{equation}
+is dominated by a nonnegative supermartingale for $(\F_t)$ that starts at one. With equal weights $\theta_k=1/h$ and $\beta=\lambda/h$ it reads
+$L_t=\exp\{(\sigma\lambda U_n-Q_n(\lambda)-K_t(\lambda))/h\}$, where $Q_n=\sum_kQ^{(k)}_n$ and $K_t=\sum_kK^{(k)}_t$. For a finite run, cap $n$ at its length. Under the weak null, replacing $U_n$ by $S_n$ with $\sigma=1$ gives an observable e-process.
+\end{theorem}
+
+\begin{proof}
+For one stream $k$ with tilt $\lambda=\lambda_k$ define the terminal factor
+\[
+ Z_i=\big(1+\sigma\lambda(X_i-\gamma_i)\big)\exp\{-\sigma\lambda(\mu_i-\gamma_i)\}.
+\]
+Given $\F_{i-1}$ its expectation is $(1+z)\e^{-z}\le1$, with $z=\sigma\lambda(\mu_i-\gamma_i)$. Also
+$\log Z_i=\sigma\lambda(X_i-\mu_i)-\phi(\sigma\lambda(X_i-\gamma_i))$. Both $X_i-\gamma_i$ and $\mu_i-\gamma_i$ lie in an interval of length $d_i$ that contains zero. Minimising $\log(1+z_1)-z_2$ over two such points gives the floor
+\begin{equation}\label{eq:floor}
+ Z_i\ge1-\lambda d_i ,
+\end{equation}
+attained when $X_i$ and $\mu_i$ sit at opposite ends of the range. Indeed, for fixed $z_1$ the worst $z_2$ is the upper end $z_1+\lambda d_i$ (for $\sigma=1$), and $\log(1+z_1)-z_1$ increases for $z_1\in(-1,0]$, so the minimum is at $z_1=-\lambda d_i$.
+
+Within stream $k$, multiply the resolved factors. When a forecast $i$ of that stream is open at time $t$, multiply also by $\E[Z_i\given\F_t]$. At its own issue time keep only the resolved product. Call the result $M^{(k)}_t$. It is a nonnegative supermartingale. At the first step after issue the conditional expected multiplier is $\E[Z_i\given\F_{i-1}]\le1$. During the remaining steps, including settlement, the tower property gives equality. At settlement the next forecast of the stream is issued without changing the value. This also covers $h=1$, where the first step after issue is settlement.
+
+The weighted arithmetic mean $\sum_k\theta_kM^{(k)}_t$ is a nonnegative supermartingale starting at one, and it dominates the weighted geometric mean $\exp\{\sum_k\theta_k\log M^{(k)}_t\}$. By definition of $\phi$, $\sum_k\theta_k\sum_{i\le n,k(i)=k}\log Z_i$ equals $\sum_k\theta_k\lambda_k\sigma U^{(k)}_n-\sum_k\theta_kQ^{(k)}_n(\lambda_k)$. Because $\theta_k\lambda_k=\beta$ for every $k$, the first sum is $\sigma\beta U_n$. The open factors are at least $1-\lambda_kd_i$ by~\eqref{eq:floor}, which accounts for $K$. The conditional expectations $\E[Z_i\given\F_t]$ appear only in the proof. Under the weak null $S_n\le U_n$.
+\end{proof}
+
+\begin{remark}[Why the open forecasts matter]\label{rem:pending}
+Let $h=2$, $X_1=0$, and let $X_2=\pm1/2$ with equal probabilities, with the sign visible at time~2 and scored at time~3. Take $\gamma_i=0$, $c=1$, $\lambda=1/2$, equal weights, and the symmetric bound $\phi(\sigma\lambda x)\le\psi_1(\lambda)x^2$. If one omits $K$ and stops at time~2 when the sign is negative and at time~3 otherwise, the expected stopped value is $(1+\e^{a/2})/2=1.05306>1$, where $a=1/4-\psi_1(1/2)/4$. Exact optimal stopping on full binary trees in which each fair outcome is visible one step after issue gives a largest expected stopped value of $1.1184$ ($h=2$) and $1.1023$ ($h=3$) at $\lambda=1/2$ without $K$, and exactly $1$ with $K$ (\texttt{outputs/check\_exact.txt}, Section~4).
+\end{remark}
+
+\begin{corollary}[Confidence sequence]\label{cor:cs}
+Let $(\theta^{(j)},\beta_j)_{j\ge1}$ be admissible pairs as in Theorem~\ref{th:main} with prior weights $\omega_j>0$, $\sum_j\omega_j=1$, fixed in advance. Put $\lambda_{jk}=\beta_j/\theta^{(j)}_k$ and
+\begin{equation}\label{eq:B}
+ B^\sigma_t=\inf_j\frac{\log\{2/(\alpha\omega_j)\}+\sum_k\theta^{(j)}_k\big[Q^{(k)}_n(\lambda_{jk})+K^{(k)}_t(\lambda_{jk})\big]}{\beta_j}.
+\end{equation}
+Then $\big[(S_n-B^{+}_t)/n,\ (S_n+B^{-}_t)/n\big]$, $n\ge1$, is a $1-\alpha$ confidence sequence for $\Delta_t$. With equal weights and tilts $\lambda_j$ the boundary is $\inf_j\{h\log(2/(\alpha\omega_j))+Q_n(\lambda_j)+K_t(\lambda_j)\}/\lambda_j$. A symmetric version replaces each $\phi$-sum by $\psi_c(\lambda)V^{(k)}_n$.
+\end{corollary}
+
+\begin{proof}
+For each sign, $\sum_j\omega_jL_t(\theta^{(j)},\beta_j)$ is dominated by a nonnegative supermartingale starting at one. Ville's inequality at threshold $2/\alpha$ bounds each crossing probability by $\alpha/2$. If $\sigma U_n>B^\sigma_t$, some summand already exceeds $2/\alpha$. The symmetric version uses $\phi(z)\le\sum_{r\ge2}|z|^r/r=\phi(-|z|)$ for $|z|<1$ and the monotonicity of $\phi(-u)/u^2$ in $u$, which give $\phi(\sigma\lambda(X_i-\gamma_i))\le\psi_c(\lambda)(X_i-\gamma_i)^2$.
+\end{proof}
+
+For a tighter numerical inversion one may use the whole mixture. Replace the infimum by the positive root $b$ of $\sum_j\omega_j\exp\{\beta_jb-\sum_k\theta^{(j)}_k[Q^{(k)}+K^{(k)}]\}=2/\alpha$. The left side is continuous and strictly increasing in $b$, at most $1<2/\alpha$ at $b=0$, and unbounded, so the root exists, is unique, and is no larger than~\eqref{eq:B}. Truncating the sum without renormalising keeps validity. Any renormalisation must be fixed before seeing the data.
+
+\section{How narrow can an anytime interval be?}\label{sec:width}
+\begin{goal}This section finds the best possible leading width on the iterated-logarithm scale, in the worst case over dependence, and explains when pooling helps.\end{goal}
+
+The law of the iterated logarithm (LIL) says that a fair random walk of variance $V$ reaches about $\sqrt{2V\LL V}$ infinitely often. Any confidence sequence must therefore have half-width of at least this order, and the question is the constant. With lag $h$, an adversary can make the $h$ streams carry the \emph{same} random outcome, so that $V$ counts every piece of information $h$ times. The following results show that this is the worst case and quantify its cost.
+
+\begin{theorem}[Upper bounds]\label{th:upper}
+Let $\omega^\circ_j=(\log2)\{1/\log(j+1)-1/\log(j+2)\}$, which sum to one, and $\lambda^\circ_j=c^{-1}\exp\{-j/\log(j+2)\}$, $j\ge1$. Use the symmetric version of Corollary~\ref{cor:cs}.
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=1pt]
+\item With equal weights, tilts $\lambda^\circ_j$ and prior $\omega^\circ_j$: if $V_n\to\infty$ then $B_t\le(1+o(1))\sqrt{2hV_n\LL V_n}$.
+\item Let $(\theta^{(\ell)})_{\ell\ge1}$ be a dense sequence in the open simplex with fixed weights $\varrho_\ell>0$, $\sum_\ell\varrho_\ell=1$. Use the pairs $\beta_{\ell j}=\min_k\theta^{(\ell)}_k\lambda^\circ_j$ with prior $\varrho_\ell\omega^\circ_j$. If $V^{(k)}_n\to\infty$ for every $k$, then
+\begin{equation}\label{eq:profile}
+ B_t\le(1+o(1))\Big(\sum_{k=1}^h\sqrt{V^{(k)}_n}\Big)\sqrt{2\LL V_n}.
+\end{equation}
+\item The split procedure, one confidence sequence per stream at level $\alpha/h$ with the $h=1$ case of (a), has half-width sum $(1+o(1))\sum_k\sqrt{2V^{(k)}_n\LL V_n}$, the same leading term as~\eqref{eq:profile}.
+\end{enumerate}
+By the Cauchy--Schwarz inequality $\sum_k\sqrt{V^{(k)}}\le\sqrt{hV}$, with equality if and only if all $V^{(k)}$ are equal.
+\end{theorem}
+
+The bound is pathwise as a function of the $V^{(k)}_n$. The proof is in Appendix~\ref{app:upper}. For $h=2$ the ratio $\sum_k\sqrt{V^{(k)}}/\sqrt{2V}$ is $0.966$, $0.894$ and $0.774$ for stream-variance ratios $3{:}1$, $9{:}1$ and $100{:}1$. Equal-weight pooling therefore loses in leading order when the streams are unbalanced, for example when one day of the week carries most of the disagreement. The finite-sample advantage of pooling lies elsewhere. It pays $\log(2/\alpha)$ once instead of $\log(2h/\alpha)$ in each stream. The following lemma, proved in Appendix~\ref{app:lemma}, is the engine of the lower bound.
+
+\begin{lemma}[No adapted estimate beats the LIL rate]\label{lem:lower}
+Let $\xi_1,\xi_2,\ldots$ be independent Bernoulli observations with success probability $\pi$. For any sequence of measurable estimates $\hat\pi_m$ that use the first $m$ observations and an independent random seed, for Lebesgue almost every $\pi\in(0,1)$,
+\[
+ \limsup_{m\to\infty}\frac{|\hat\pi_m-\pi|}{\sqrt{2\pi(1-\pi)\LL m/m}}\ge1
+ \quad\text{almost surely}.
+\]
+The exceptional set of $\pi$ may depend on the procedure.
+\end{lemma}
+
+The sample mean attains the constant $1$ by the classical LIL. The content of the lemma is that no data-dependent centring does better. Related lower bounds for sequential estimation are in \cite{Lai,DH}. We do not claim that the lemma is historically new.
+
+\begin{theorem}[Sharp worst-case constant for every stream profile]\label{th:lower}
+Fix $h\ge1$, $0<\alpha<1$ and half-gaps $\delta_1,\ldots,\delta_h\in(0,1/2]$. Consider any interval sequence that covers $\Delta_t$ simultaneously with probability at least $1-\alpha$ under every law in which the score differences are Brier differences of binary forecasts. There is a family of such laws, indexed by $\pi\in(0,1)$, with stream variances $v_k=16\delta_k^2\pi(1-\pi)$, such that for almost every $\pi$, on the coverage event almost surely,
+\begin{equation}\label{eq:lower}
+ \limsup_{m\to\infty}\frac{R_{mh+h-1}}{h^{-1}\big(\sum_k\sqrt{v_k}\big)\sqrt{2\LL m/m}}\ge1 ,
+\end{equation}
+where $R_t$ is half the interval length. On this family the procedure of Theorem~\ref{th:upper}(b), and the split procedure, with each $\gamma_i$ the projected running mean of the resolved scores of its own stream, attain the denominator of~\eqref{eq:lower} up to a factor $1+o(1)$. With equal half-gaps the denominator is $\sqrt{2hv\LL(mh)/(mh)}$, the per-issue form of Theorem~\ref{th:upper}(a).
+\end{theorem}
+
+\begin{proof}
+Stream $k$ uses the forecasts $\tfrac12+\delta_k$ and $\tfrac12-\delta_k$, so $X_i=2\delta_{k(i)}(2y-1)$ for outcome $y$. Divide the issues into consecutive blocks of $h$, one issue per stream. In block $b$ repeat one Bernoulli$(\pi)$ outcome $\xi_b$ on all $h$ settlements, independently across blocks, and reveal it at the block's first settlement $bh$. The last issue of the block uses information through $bh-1$, so every issue-time mean is $\mu_i=2\delta_{k(i)}(2\pi-1)$. At time $mh+h-1$ exactly $m$ outcomes have been revealed, and $\Delta_t=\frac4h(\sum_k\delta_k)(\pi-\tfrac12)$ at $n=mh$. This is the block mechanism of Vovk \cite[Proposition~5]{V}, used here as a statistical experiment.
+
+Apply Lemma~\ref{lem:lower} to $\hat\pi_m=\tfrac12+h\,\mathrm{mid}_t/(4\sum_k\delta_k)$, where $\mathrm{mid}_t$ is the interval midpoint at $t=mh+h-1$. Assign any finite midpoint to unbounded or empty intervals. On simultaneous coverage an unbounded interval has infinite radius, and a bounded one has radius at least $|\mathrm{mid}_t-\Delta_t|=\frac4h(\sum_k\delta_k)|\hat\pi_m-\pi|$. Since $\frac4h(\sum_k\delta_k)\sqrt{\pi(1-\pi)}=h^{-1}\sum_k\sqrt{v_k}$, this gives~\eqref{eq:lower}. For the upper bound, a stream-wise running mean converges to $\mu_i$ by the strong law, so $V^{(k)}_{mh}/m\to v_k$ almost surely. Then~\eqref{eq:profile} divided by $n=mh$ equals the denominator of~\eqref{eq:lower} up to $1+o(1)$, because $\LL V_n\sim\LL m$. A pooled running mean would converge to the average of the $\mu_i$ and inflate $V^{(k)}$ by the squared differences of the stream means.
+\end{proof}
+
+So the worst-case leading constant is $\sum_k\sqrt{V^{(k)}}\cdot\sqrt{2\LL V}$. It reduces to $\sqrt{2hV\LL V}$ when the streams are balanced. The quantifiers matter. The bound holds for every fixed profile shape, for almost every parameter in a constructed family, on the coverage event, and as a $\limsup$. It is a minimax statement over dependence. It says nothing about the smallest width at a given finite time, and it does not rule out narrower intervals for laws in which the streams carry genuinely different information. Whether a valid procedure can exploit cross-stream residual products to do better on such laws is open.
+
+\section{Irregular delays}\label{sec:schedules}
+\begin{goal}This section allows each observation its own deterministic delay. It answers how much overlap costs, what Vovk's fixed-time bound should be, and when learning is possible at all.\end{goal}
+
+Consider a deterministic, locally finite list of integer intervals $I_i=(s_i,r_i]$, $0\le s_i<r_i$, with finitely many issues by each time. Observation $Y_i$ is $\F_{r_i}$-measurable, $\nu_i=\E[Y_i\given\F_{s_i}]$, and
+\[
+ \E\big[\exp\{\lambda(Y_i-\nu_i)\}\given\F_{s_i}\big]\le\exp(\lambda^2\kappa_i^2/2),\qquad\lambda\in\mathbb R,
+\]
+for a scale $\kappa_i>0$ known at issue. A range of length $2\kappa_i$ known at issue suffices by Hoeffding's lemma. Fix deterministic weights $w_i>0$ with $\sum_{i:u\in I_i}w_i\le1$ at every integer $u$, and write
+\[
+ W_t=\sum_{i:r_i\le t}(Y_i-\nu_i),\qquad C_t=\sum_{i:r_i\le t}\kappa_i^2/w_i,\qquad
+ M_t=\int\exp\{\lambda W_t-\lambda^2C_t/2\}\,dG(\lambda)
+\]
+for a probability distribution $G$ on the real line.
+
+\begin{theorem}[Overlapping delays and the exact variance proxy]\label{th:schedule}
+For every $0<\alpha<1$, $\PP\{\exists t:\ M_t\ge\e/\alpha\}\le\alpha$. At times with no strictly open intervals, the threshold $1/\alpha$ suffices simultaneously over all such times; this does not permit switching thresholds during a run. For a finite schedule with deterministic scales, the smallest universal sub-Gaussian variance proxy for the final $W$ is
+\begin{equation}\label{eq:Cstar}
+ C_*=\min\Big\{\sum_i\kappa_i^2/w_i:\ w_i>0,\ \sum_{i:u\in I_i}w_i\le1\ \forall u\Big\},
+\end{equation}
+and it equals the largest attainable variance of $W$.
+\end{theorem}
+
+\begin{proof}
+Assign to each observation a measurable subset of $[0,1]$ of length $w_i$, disjoint for overlapping intervals. Process observations in order of issue time and take free space from the left. Every earlier interval that overlaps $I_i$ contains $s_i+1$, so the constraint at $u=s_i+1$ leaves room. This is the fractional colouring idea of Janson \cite{J}, here with sequential conditional bounds along each colour.
+
+For $z\in[0,1]$ take the product, over the settled observations whose set contains $z$, of $\exp\{\lambda(Y_i-\nu_i)/w_i-\lambda^2\kappa_i^2/(2w_i^2)\}$, and integrate against $G$ to obtain $M_t(z)$. The intervals of one colour are disjoint. Along that colour's successive settlements $M_t(z)$ is a nonnegative supermartingale by iterated conditioning, and it is constant between settlements. For a finite horizon, split $[0,1]$ at the end points of all allocated pieces into finitely many classes. Their lengths, including unassigned space where $M_t(z)=1$, sum to one. Hölder's inequality over $G$ with these lengths as exponents gives $\log M_t\le\int_0^1\log M_t(z)\,dz$. By Ville's inequality $H(z)=\sup_t\log M_t(z)$ satisfies $\PP(H(z)\ge x)\le\e^{-x}$ for $x\ge0$. With $b=\log(1/\alpha)$ and Markov's inequality,
+\[
+ \PP\Big\{\sup_t\log M_t\ge1+b\Big\}\le\PP\Big\{\int_0^1(H(z)-b)_+\,dz\ge1\Big\}\le\int_0^1\E(H(z)-b)_+\,dz\le\e^{-b}.
+\]
+This is the geometric merging bound of \cite{VW}. At times with no open intervals, the arithmetic mean $\int M_t(z)\,dz$ dominates $M_t$, by Jensen's inequality. It is a supermartingale along those times, because every factor settled after such a time was issued at or after it. Increasing finite horizons give countable time.
+
+For~\eqref{eq:Cstar} take a point mass $G$ at a single final horizon. The argument gives $\E\e^{\lambda W}\le\e^{\lambda^2C_*/2}$. For attainment, the objective diverges as any $w_i\to0$ and each $w_i\le1$, so a minimiser with all $w_i>0$ exists. Slater's condition holds, so there are multipliers $q_u\ge0$ with
+\[
+ \kappa_i^2/w_i^2=\sum_{u\in I_i}q_u,\qquad q_u\Big(1-\sum_{i:u\in I_i}w_i\Big)=0 .
+\]
+Multiplying the first identity by $w_i$ and summing gives $C_*=\sum_uq_u$. Reveal independent $Z_u\sim N(0,q_u)$ at time $u$ and put $Y_i=w_i\sum_{u\in I_i}Z_u$. Then $Y_i$ has conditional mean zero and variance $\kappa_i^2$ at issue, and it is Gaussian with exactly that scale. By complementary slackness $W=\sum_uZ_u\sim N(0,C_*)$. A sub-Gaussian proxy is at least the variance, so no smaller proxy is universal.
+\end{proof}
+
+For the intervals $\{1\},\{1,2\},\{2\}$ with unit scales, $q_1=q_2=(1+1/\sqrt2)^2$ gives $C_*=3+2\sqrt2\approx5.828$, whereas equal weights give $6$. The optimisation uses the deterministic design. Optimising over realised random scales would need further justification.
+
+\paragraph{Fixed lag: Vovk's constant.}
+Vovk \cite[Theorem~1]{V} considers $|Y_i|\le1$, adapted at time $i$, with $\nu_i=\E[Y_i\given\F_{i-h}]$, and proves $|\sum_{i\le N}(Y_i-\nu_i)|<\sqrt{8h(N+h)\log(2/\alpha)}$ with probability at least $1-\alpha$. Vovk's notation writes $K$ for the lag and $\epsilon$ for the level. Remark~4 of \cite{V} notes that the factor $8$ can be brought close to $2$ for a restricted range of levels, and \cite[Section~5]{V} asks about optimal constants.
+
+\begin{corollary}[Coefficient two]\label{cor:vovk}
+In this setting, for every $N\ge1$ and $0<\alpha<1$,
+\begin{equation}\label{eq:vovk}
+ \PP\Big\{\Big|\sum_{i=1}^N(Y_i-\nu_i)\Big|\ge\sqrt{2hN\log(2/\alpha)}\Big\}\le\alpha .
+\end{equation}
+The coefficient $2$ cannot be reduced, even with $N+h$ in place of $N$ and any fixed constant factor inside the logarithm.
+\end{corollary}
+
+\begin{proof}
+Shift time so that the list starts at zero. With $w_i=1/h$ and $\kappa_i=1$, each integer lies in at most $h$ intervals $(i-h,i]$, so Theorem~\ref{th:schedule} gives $\E\e^{\lambda W_N}\le\e^{\lambda^2hN/2}$. Chernoff's bound in each direction at level $\alpha/2$ gives~\eqref{eq:vovk}. For the lower bound let $N=mh$ and repeat one independent fair sign in each block of $h$, as in \cite[Proposition~5]{V}. Then $\sum(Y_i-\nu_i)/\sqrt{hN}$ converges to a standard normal $Z$. A coefficient $c'<2$ with a fixed factor $A'$ would require $\PP(|Z|\ge x)\le A'\exp(-x^2/c')$ for all large $x$, which contradicts the normal tail. This fixes the leading constant. It does not give pointwise exact tail probabilities.
+\end{proof}
+
+\begin{theorem}[A universal strong law for growing delay]\label{th:slln}
+Let the deterministic positive integers $h_i$ be nondecreasing. For every filtration and every adapted $|Y_i|\le1$, write $W_N=\sum_{i\le N}(Y_i-\E[Y_i\given\F_{i-h_i}])$. Then $W_N/N\to0$ almost surely for every such law if and only if
+\begin{equation}\label{eq:slln}
+ \sum_{\ell\ge1}\exp\{-c'\,2^\ell/h_{2^\ell}\}<\infty\qquad\text{for every }c'>0 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For the first $N$ intervals $(i-h_i,i]$ at most $h_N$ cover any point. Theorem~\ref{th:schedule} with $w_i=1/h_N$ and a point mass at $\lambda=x/(Nh_N)$, in both directions, gives $\PP(\max_{m\le N}|W_m|\ge x)\le2\e\exp\{-x^2/(2Nh_N)\}$. Take $N=2^\ell$ and $x=\epsilon N$ for countably many $\epsilon\downarrow0$. The Borel--Cantelli lemma and comparison with the next power of two prove sufficiency.
+
+If the sum diverges for some $c'>0$, partition the indices $2^\ell+1,\ldots,2^{\ell+1}$ into consecutive blocks of length $h_{2^\ell}$, with a possibly shorter final block. On each block repeat an independent Bernoulli bit of mean $p'=\e^{-c'}$, revealed at the block's first index. For every $i$ in a block, $i-h_i\le i-h_{2^\ell}$ lies strictly before that index, so the issue-time mean is $p'$. The event that all bits of epoch $\ell$ equal one has probability $p'^{\lceil2^\ell/h_{2^\ell}\rceil}\ge p'\exp(-c'2^\ell/h_{2^\ell})$. These events are independent across epochs and so occur infinitely often. On each of them $(W_{2^{\ell+1}}-W_{2^\ell})/2^\ell=1-p'$, which rules out the strong law.
+\end{proof}
+
+For example, if $h_n$ is eventually $\lfloor n/(\LL n)^b\rfloor$ with $b>0$, the universal strong law holds exactly when $b>1$. The criterion concerns deterministic horizons, not a lag selected after seeing the data.
+
+\paragraph{Arbitrary deterministic delays.}
+A single very late observation should not ruin a comparison, although a bound in terms of the maximum lag suggests it would. For positive integer delays $h_i$ let $\mathcal J_\ell=\{2^\ell+1,\ldots,2^{\ell+1}\}$ and $I_i=(i-h_i,i]\cap\mathbb Z$. For $0<\eta\le1$ let $M_\ell(\eta)$ be the smallest number of integer times that together meet at least $\eta2^\ell$ of the intervals with $i\in\mathcal J_\ell$. A time shared by many intervals can carry a common innovation, so a small $M_\ell(\eta)$ signals heavy overlap. Write $T_n=n^{-1}\sum_{i\le n}\E[Y_i\given\F_{i-h_i}]$. Estimators may use the known schedule, the observations so far and independent randomisation, but not the conditional means.
+
+\begin{theorem}[When can expected performance be learnt?]\label{th:hit}
+For a deterministic schedule and the model of all adapted laws with $|Y_i|\le1$, the following are equivalent.
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=0pt]
+\item For every $0<\eta\le1$ and $c'>0$, $\sum_\ell\exp\{-c'M_\ell(\eta)\}<\infty$.
+\item The empirical average minus $T_n$ tends to zero almost surely under every law.
+\item Some single estimator is almost surely consistent for $T_n$ under every law.
+\item For a given $0<\alpha<1$ some confidence sequence for $T_n$ has simultaneous coverage at least $1-\alpha$ under every law and diameters tending to zero almost surely under each law.
+\end{enumerate}
+If (i) holds, the diameters in (iv) can have deterministic bounds tending to zero. If (i) fails, then for each estimator there is a fixed law under which it is consistent with probability zero.
+\end{theorem}
+
+The proof, in Appendix~\ref{app:hit}, combines a greedy removal of heavily shared time points with Theorem~\ref{th:schedule}, and a Bayesian construction for the converse. The criterion separates rare severe delays from systematic ones. If $h_i=i$ at powers of two and $h_i=1$ otherwise, deleting one observation per epoch leaves disjoint intervals. Then $M_\ell(\eta)\ge\eta2^\ell-1$, and the target can be learnt although $h_i/i=1$ infinitely often.
+
+\section{Weather illustration}\label{sec:weather}
+\begin{goal}This section shows how large the intervals are on real archived forecasts, and compares pooled and split intervals on the same footing.\end{goal}
+
+\paragraph{Data and provenance.}
+We use the 20 validation files for four airports (Brussels, Frankfurt, London Heathrow, Zurich) and leads $h=1,\ldots,5$ days in the public replication material of Choe and Ramdas \cite{data}. They hold out-of-sample probability-of-precipitation forecasts from the Henzi--Ziegel case study \cite{HZ}, built on the data of \cite{HZG}. The forecast methods are heteroscedastic censored logistic regression with and without the scale term (HCLR, HCLR$_0$) and isotonic distributional regression (IDR). The outcome is the indicator of measured precipitation above zero. Our script downloads each file and checks its Git blob hash. The software repository carries an MIT licence. Its data notes say that third-party data carry their own terms, so we do not redistribute the files. We ship only derived summaries. Every file ends on 1 January 2017. The 31{,}305 records of one method pair include the same dates at several leads. Across the 20 files there are 1{,}490 missing calendar dates between each file's first and last dates. We treat them as skipped issues: a skipped forecast contributes a factor of one and nothing to $P_t$.
+
+\paragraph{A closed form for Brier comparisons.}
+For forecasts $p_i,q_i$ and binary outcome $y$, the Brier difference $X_i=(y-q_i)^2-(y-p_i)^2$ lies in a range of length $2|p_i-q_i|$ known at issue. Hoeffding's lemma gives the sub-Gaussian scale $\kappa_i=|p_i-q_i|$. Put $\Sigma_t=\sum_{\text{settled}}\kappa_i^2$. Repeating the argument of Theorem~\ref{th:main} with Hoeffding factors and equal weights, for each real $\lambda$ the process
+\begin{equation}\label{eq:brier}
+ \exp\Big\{\frac{\lambda U_n-\lambda^2\Sigma_t/2}{h}-\frac1h\sum_{i\in P_t}\big(2|\lambda|\kappa_i+\lambda^2\kappa_i^2/2\big)\Big\}
+\end{equation}
+is dominated by a supermartingale. The open forecasts enter through the floor $|X_i-\mu_i|\le2\kappa_i$. Integrate~\eqref{eq:brier} against the normal distribution $N(0,1/\rho)$ for a prior precision $\rho>0$ fixed in advance, following \cite{H}. The crossing probability at $1/\alpha$ is then at most $\alpha$ at all times. The integral has a closed form in terms of the normal distribution function, and we invert it numerically at every settlement using the actual open forecasts, whose $\kappa_i$ are known at issue. At a planned end with nothing open, completing the square gives the half-width
+\begin{equation}\label{eq:closed}
+ \frac hn\,H(\Sigma_t/h,\alpha),\qquad H(v,\alpha)=\sqrt{(\rho+v)\{\log(1+v/\rho)+2\log(1/\alpha)\}},
+\end{equation}
+centred at $S_n/n$. The split baseline uses one normal-mixture interval per stream (calendar day modulo $h$) at level $\alpha/h$, with half-width $\sum_kH(\Sigma^{(k)}_t,\alpha/h)/n$. It is valid at all times. A third option uses Theorem~\ref{th:schedule} with threshold $\e/\alpha$ and half-width $hH(\Sigma_t/h,\alpha/\e)/n$, and needs no knowledge of the open forecasts. For $h=1$ all three coincide. The normal mixture gives an eventual width of order $\log n$, not $\LL n$, but it is a convenient choice for predictable Brier ranges.
+
+\begin{table}[ht]\centering\small
+\caption{Median width reduction of pooled relative to split 95\% intervals, over the 12 comparisons per lead (four airports, three method pairs), $\rho=1$. ``During monitoring'' is evaluated at the last settlement with $h-1$ forecasts open. ``Over time'' is the median over all settlements after the 100th of each comparison's reduction while monitoring. Source: \texttt{outputs/weather\_summary.csv}.}\label{tab:weather}
+\begin{tabular}{rrrrr}
+\toprule
+& Planned end, & \multicolumn{2}{c}{During monitoring, open forecasts} & Over time,\\
+Lead $h$ & nothing open~\eqref{eq:closed} & known~\eqref{eq:brier} & unknown (Thm.~\ref{th:schedule}) & known\\
+\midrule
+1 & 0.00\% & 0.00\% & 0.00\% & 0.00\%\\
+2 & 7.48\% & 6.63\% & $-3.18$\% & 6.78\%\\
+3 & 11.69\% & 10.14\% & 0.98\% & 10.39\%\\
+4 & 14.54\% & 12.63\% & 3.81\% & 12.91\%\\
+5 & 16.75\% & 14.32\% & 5.97\% & 14.81\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\textwidth]{figures/fig_weather.pdf}
+\caption{(a) Running mean Brier gain of HCLR over IDR at London Heathrow, lead 5 days, with 95\% anytime-valid intervals: pooled~\eqref{eq:brier} using the open forecasts (dark), and split into five calendar streams at level $0.01$ each (light). Both are valid at every settlement; the pooled one is narrower throughout and neither excludes zero. (b) Median width reduction of pooled relative to split intervals across the 12 comparisons at each lead, for the three monitoring rules of Table~\ref{tab:weather}. Source: \texttt{outputs/weather\_path.csv}, \texttt{outputs/weather\_summary.csv}.}\label{fig:weather}
+\end{figure}
+
+\paragraph{Reading the results.}
+Across the 48 delayed comparisons, pooling narrowed the interval by a median of $11.50\%$ during monitoring when the open forecasts are used, $13.22\%$ at a planned end and $2.30\%$ when the open forecasts are ignored. For $\rho=0.25$ and $\rho=4$ the monitoring medians were $9.95\%$ and $12.96\%$. Almost all of the gain comes from the error budget. A split interval spends $\alpha/h$ in each stream, while the pooled one spends $\alpha$ once. In these data the streams are nearly balanced: the ratio $\sum_k\sqrt{\Sigma^{(k)}}/\sqrt{h\Sigma}$ was at least $0.9991$ in every comparison, so Theorem~\ref{th:upper} predicts no leading-order loss from equal weights. Ignoring the open forecasts costs a factor $\e$ in the threshold, which outweighs the budget gain at lead~2. At London, lead~5, the observed gain of HCLR over IDR was $0.00487$, with half-width $0.0260$ pooled and $0.0302$ split during monitoring. No delayed interval at the end of the archive excluded zero, for any of the three $\rho$. At lead~1, where pooling and splitting coincide, two of the twelve final intervals at $\rho=1$ excluded zero (Brussels, IDR over HCLR$_0$; Frankfurt, HCLR over HCLR$_0$).
+
+These are descriptive width calculations. A prospective analysis needs the forecasts, and the rule for which dates count, fixed at issue, together with a valid settlement calendar. The archive does not record when omissions became known, or whether every model fit was available before the first issue. Coverage applies to one prespecified comparison, not to a selection among 60. The exercise assesses neither real-world coverage nor power.
+
+\section{Practitioner guidance}\label{sec:guide}
+\begin{goal}This section turns the results into rules for analysts who monitor multi-step forecast comparisons.\end{goal}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{Decide the hypothesis.} If the claim is about the average advantage across all issue days, the target is $\Delta_t$ and the null is the weak null. If the claim must hold for every issue day of the week, test the period-wise null of \cite{CR,CR26}, which is stronger and has valid default software.
+\item \emph{Do not combine separate running maxima across streams} for the weak null (Proposition~\ref{prop:fail}). Use the pooled e-process of Theorem~\ref{th:main} with $S_n$ in place of $U_n$, or a split procedure.
+\item \emph{Account for open forecasts.} When monitoring daily, include the floor $K$ (or the open-forecast terms in~\eqref{eq:brier}). Their ranges are known at issue. Without them, an analyst who stops when outcomes are partly visible can exceed the nominal level (Remark~\ref{rem:pending}).
+\item \emph{Choose pooled or split by balance.} If the streams carry similar disagreement, as in the weather data, pooling is narrower by roughly the cost of splitting $\alpha$ into $h$ parts (6--14\% at leads 2--5 here). If one weekday carries most of the disagreement, the split procedure or a weighted pooled version (Theorem~\ref{th:upper}(b)) is better in leading order.
+\item \emph{Fix bounds and priors in advance.} The score range, $\rho$, the tilt grid and the comparison must be chosen before looking at the data. Choosing among many comparisons afterwards needs a multiplicity correction.
+\item \emph{Relation to fixed-sample tests.} Diebold--Mariano tests with long-run variance estimates \cite{DM} and conditional predictive-ability tests \cite{GW} handle overlapping $h$-step forecasts at a fixed sample size under mixing assumptions. The procedures here are valid under arbitrary dependence and at data-dependent stopping times. In exchange they are wider at a fixed sample size.
+\end{enumerate}
+The package provides \texttt{lagged\_forecast.py}, a dependency-free implementation of the symmetric version of Corollary~\ref{cor:cs} with equal weights, the Theorem~\ref{th:upper}(a) tilts truncated to a finite grid, and the full open-forecast allowance. It needs fixed score bounds and a complete fixed-lag schedule. For Brier comparisons with known $|p_i-q_i|$, the closed form~\eqref{eq:brier} in \texttt{weather\_replay.py} is usually much narrower.
+
+\section{Limitations}\label{sec:limits}
+The optimality results are worst-case over dependence and asymptotic on the LIL scale. The lower-bound family repeats one outcome across a block, which is extreme. Laws closer to independence may admit narrower valid intervals under additional, verifiable assumptions, and we do not characterise them. The weighted pooled procedure of Theorem~\ref{th:upper}(b) is stated with a dense grid of weights. Its finite-sample calibration is not studied, and the supplied tool implements only equal weights. The counterexample concerns printed equations of the journal's online supplement. We compared Section~EC.5 of that supplement symbol by symbol with Appendix~E of the arXiv version~6 manuscript and found the same definitions and statements under different numbers. The software statements rest on transcriptions of source code, not on runs of the installed packages. Theorem~\ref{th:hit} is an existence result. Implementing its confidence sequence for an infinite schedule needs explicit tail bounds that the theorem does not provide. The weather replay is retrospective and descriptive. All proofs were checked by the author's own exact computations and by independent internal audits. None has been formalised in a proof assistant, and the work has not been peer reviewed.
+
+\paragraph{Related Evidence Press releases.}
+Two earlier releases study sharpness of anytime-valid procedures in different settings. One shows that a recomputed split likelihood-ratio interval is not a confidence sequence and gives a repair that is sharp on the iterated-logarithm scale \cite{EPsplit}. The other shows that no single e-process stays within a bounded number of observations of the optimal test at every level \cite{EPover}. Neither treats overlapping forecast horizons, the weak null, or delay schedules.
+
+\paragraph{Status.}
+This note was prepared with AI assistance. Its proofs and computations were checked internally, including by independent adversarial audits and exact or high-precision computation. It has not been peer reviewed. No result is formalised in Lean or another proof assistant.
+
+\appendix
+\section{Proofs of the longer estimates}\label{app:proofs}
+\noindent\emph{Reading guide.} Appendix~\ref{app:upper} proves the upper bounds of Theorem~\ref{th:upper} by substituting a near-optimal tilt into~\eqref{eq:B}. Appendix~\ref{app:lemma} proves Lemma~\ref{lem:lower} with a Bayesian argument: under a uniform prior, the posterior always puts enough mass far from any proposed estimate. Appendix~\ref{app:hit} proves Theorem~\ref{th:hit}. Readers interested only in the results can skip this appendix.
+
+\subsection{Upper bounds (Theorem~\ref{th:upper})}\label{app:upper}
+\emph{(a)} The weights $\omega^\circ_j$ telescope, so they sum to one. Let $V=V_n\to\infty$ and $\lambda_*=\sqrt{2h\LL V/V}$. The exponents $j/\log(j+2)$ increase to infinity with consecutive differences tending to zero, so some grid index $j$ has $\lambda^\circ_j/\lambda_*\to1$. For it $j/\log(j+2)\sim\frac12\log V$, hence $\log j\sim\LL V$ and $-\log\omega^\circ_j=\log j+O(\log\log j)$. Also $\psi_c(\lambda)\sim\lambda^2/2$ as $\lambda\to0$, and $K_t(\lambda)/\lambda\le(h-1)\{-\log(1-c\lambda)\}/\lambda=O(hc)$. Substituting into the equal-weight boundary gives
+\[
+ \frac{h\LL V(1+o(1))+\tfrac12\lambda_*^2V(1+o(1))}{\lambda_*}+O(hc)=(1+o(1))\sqrt{2hV\LL V}.
+\]
+
+\emph{(b)} For a fixed $\theta$ in the open simplex put $A_\theta=\sum_kV^{(k)}/\theta_k$. The pairs $(\theta,\beta_{\ell j})$ for fixed $\ell$ satisfy $\beta/\theta_k<1/c$. For them $\sum_k\theta_k\psi_c(\beta/\theta_k)V^{(k)}=(1+o(1))\beta^2A_\theta/2$ as $\beta\to0$, and the pending cost divided by $\beta$ is $O(hc)$. The argument of (a), with $\varrho_\ell$ a fixed constant, gives $B_t\le(1+o(1))\sqrt{2A_{\theta^{(\ell)}}\LL A_{\theta^{(\ell)}}}$ for each fixed $\ell$ along any path with $A_{\theta^{(\ell)}}\to\infty$. Now $\inf_\theta A_\theta=(\sum_k\sqrt{V^{(k)}})^2$, attained at $\theta_k\propto\sqrt{V^{(k)}}$. Fix $\varepsilon>0$. Restrict the weights to $\theta_k\ge\varepsilon/h$, mixing the optimiser with the uniform vector. This changes $A_\theta$ by a factor at most $1+O(\varepsilon)$, uniformly over normalised profiles. On this compact set $A_\theta/(\sum_k\sqrt{V^{(k)}})^2$ is uniformly continuous in $\theta$ and in the normalised profile. Hence finitely many members of the dense sequence approximate the infimum within a factor $1+O(\varepsilon)$ for every profile. These finitely many members have bounded prior cost, and $\LL A_\theta=\LL V+O(1)$. Letting $\varepsilon\downarrow0$ proves~\eqref{eq:profile}.
+
+\emph{(c)} Each stream is a one-step sequence in its own settlement times. The $h=1$ case of (a) at level $\alpha/h$ gives a half-width of $(1+o(1))\sqrt{2V^{(k)}\LL V^{(k)}}$ for the stream sum, where $\log(h/\alpha)$ is of lower order. Its validity extends to all times because the stream's process is constant between its settlements. Since $V^{(k)}\le V$, the sum over $k$ is at most $(1+o(1))\sum_k\sqrt{2V^{(k)}\LL V}$.
+
+\subsection{Proof of Lemma~\ref{lem:lower}}\label{app:lemma}
+Give $\pi$ a uniform prior, and let $\mathcal H_m$ contain the seed and the first $m$ observations. All probabilities below refer to the joint law of $\pi$ and the data. Write $N_m=\sum_{i\le m}\xi_i$ and $\bar\pi_m=(N_m+1)/(m+2)$, the posterior mean. Fix an integer $r>1$, $0<d<1$ and $\eta>0$, and let $m=r^j$ with $j\ge2$. Set
+\[
+ T_j=\sqrt{2\bar\pi_m(1-\bar\pi_m)\log j/m},\qquad
+ \sigma_j=\begin{cases}1,&\bar\pi_m\ge\hat\pi_m,\\-1,&\bar\pi_m<\hat\pi_m.\end{cases}
+\]
+\emph{Step 1 (posterior mass far from the estimate).} With probability one $\bar\pi_m$ eventually stays in a compact subinterval of $(0,1)$. For $\bar\pi_m$ in any fixed such interval, the posterior gives mass at least $j^{-d^2-o(1)}$ to
+\[
+ dT_j\le\sigma_j(\pi-\bar\pi_m)\le dT_j+m^{-1/2}.
+\]
+Indeed, the posterior density at $x$ is $(m+1)\binom m{N_m}x^{N_m}(1-x)^{m-N_m}$. With $\hat q=N_m/m$, Stirling's bounds give a factor of order $\sqrt m$ times $\exp\{-m\,\mathrm{kl}(\hat q,x)\}$, where $\mathrm{kl}$ is the binary relative entropy. Uniformly on the displayed interval,
+$m\,\mathrm{kl}(\hat q,x)=m(x-\hat q)^2/\{2\hat q(1-\hat q)\}+O(m|x-\hat q|^3)=d^2\log j+O(\sqrt{\log j}+1)$, using $\hat q-\bar\pi_m=O(1/m)$. Integrating over length $m^{-1/2}$ gives the bound.
+
+\emph{Step 2 (the future posterior mean moves away).} Given $\pi$ and $\mathcal H_m$, the mean of $\bar\pi_{rm}$ is $\bar\pi_m+\frac{(r-1)m}{rm+2}(\pi-\bar\pi_m)$ and its variance is $O(1/m)$. Chebyshev's inequality places it within $\eta T_j/2$ of that mean with conditional probability $1-o(1)$, since $T_j^2m\to\infty$. Therefore the events
+\[
+ \mathcal A_j=\big\{\sigma_j(\bar\pi_{rm}-\hat\pi_m)\ge[(1-1/r)d-\eta]T_j\big\}
+\]
+have conditional probabilities given $\mathcal H_{r^j}$ whose sum diverges almost surely, because $\sum_jj^{-d^2-o(1)}=\infty$. Each $\mathcal A_j$ lies in $\mathcal H_{r^{j+1}}$ and does not involve the unobserved $\pi$. Lévy's conditional Borel--Cantelli lemma along the filtration $(\mathcal H_{r^j})_j$ gives infinitely many occurrences almost surely.
+
+\emph{Step 3 (back to the truth).} Conditionally on $\pi$, the ordinary LIL gives $|\pi-\bar\pi_{rm}|\le(1+o(1))T_j/\sqrt r$, since $\LL(r^{j+1})=\log j+O(1)$ and $\bar\pi_m\to\pi$. Only this upper half of the LIL is used on the subsequence. The triangle inequality yields $|\hat\pi_m-\pi|\ge[(1-1/r)d-\eta-1/\sqrt r-o(1)]T_j$ infinitely often. Take countably many $(r,d,\eta)$ with $r\to\infty$, $d\uparrow1$ and $\eta\downarrow0$. The resulting statement holds almost surely under the joint law. Disintegrating over the prior gives it for Lebesgue-almost every $\pi$.
+
+\subsection{Proof of Theorem~\ref{th:hit}}\label{app:hit}
+\emph{(i) implies (ii).} Fix an epoch of length $N=2^\ell$ and write $M=M_\ell(\eta)$. Greedily remove all intervals containing a point of greatest remaining overlap, and repeat $M-1$ times. By minimality of $M$, these removals cover fewer than $\eta N$ intervals. The remaining maximum overlap is at most $N/M$. Otherwise one further removal would give $M$ disjoint removed groups of nonincreasing sizes, each larger than $N/M$, whose sizes sum to more than $N$. This also covers $M=1$. The removed centred observations contribute at most $2\eta N$ in absolute value to any partial sum. On the remaining intervals apply Theorem~\ref{th:schedule} with weights $M/N$ and unit scales, shifting the finite list of intervals if necessary. The total proxy is at most $N^2/M$. Theorem~\ref{th:schedule} with a point mass at $\lambda=\pm\eta M/N$, in each direction, gives
+\[
+ \PP\Big\{\max_{N<n\le2N}|W_n-W_N|>3\eta N\Big\}\le2\e\exp(-\eta^2M/2),
+\]
+where $W_n=n(\bar Y_n-T_n)$. Under (i) this is summable over $\ell$ for each $\eta$. Apply the Borel--Cantelli lemma for $\eta=2^{-j}$, $j\ge1$. Once all later epochs obey the bound, the error up to any $n$ is at most a fixed initial contribution plus $6\eta n$, by geometric summation of epoch lengths.
+
+\emph{(i) implies (iv) with deterministic diameters.} Choose increasing cut-offs $L_j$ so that the sum of the last bounds over $\ell\ge L_j$ at $\eta=2^{-j}$ is at most $\alpha2^{-j}$. With probability at least $1-\alpha$ all these epoch bounds hold. At time $n$ centre at $\bar Y_n$ and use radius $\inf_{j\ge1}\{2\cdot2^{L_j}/n+6\cdot2^{-j}\}$. If $n\le2^{L_j}$ the $j$-th bound is trivially valid. For each fixed $j$ the first term vanishes, so the radius tends to zero. This is an existence statement that uses the full schedule.
+
+\emph{(ii) implies (iii)} trivially.
+
+\emph{Failure of (i) rules out (iii) and (iv).} Fix $\eta,c'$ with $\sum_\ell\exp\{-c'M_\ell(\eta)\}=\infty$ and put $p'=\e^{-c'}$. In each epoch choose $M_\ell(\eta)$ hitting points. Assign each interval they hit to one of its hitting points and set the other observations to zero. This gives $m_\ell\le M_\ell(\eta)$ nonempty groups that cover a fraction $f_\ell\ge\eta$ of the epoch. For each fixed sequence $\vartheta_\ell\in\{p',1\}$, draw an independent Bernoulli$(\vartheta_\ell)$ bit for each group and repeat it at all the group's settlements. Use the natural filtration, with any observations outside the epochs set to zero. All intervals of a group contain a common point, so the group's first settlement comes strictly after every issue time in the group. Bits of other groups are independent. Hence every covered observation has issue-time mean $\vartheta_\ell$, even when its interval reaches into earlier epochs. The epoch target is $f_\ell\vartheta_\ell=2T_{2N}-T_N$.
+
+Put independent equal prior probabilities on the two values of each $\vartheta_\ell$. The targets are those of the fixed-parameter laws, and we do not recompute them under the mixture. Even given every bit and the seed, the posterior over $(\vartheta_\ell)$ factorises by epoch. When all bits in epoch $\ell$ equal one, the posterior probabilities of $p'$ and $1$ are $p'^{m_\ell}/(1+p'^{m_\ell})$ and $1/(1+p'^{m_\ell})$. So any decision about $\vartheta_\ell$ errs with conditional probability at least $p'^{m_\ell}/2$. Under the joint prior the all-ones indicators $\mathbb 1_\ell$ are independent with probabilities at least $1/2$. Then $\sum_\ell\mathbb 1_\ell p'^{m_\ell}=\infty$ almost surely, since by independence and $1-\e^{-x}\ge(1-\e^{-1})x$ on $[0,1]$,
+\[
+ \E\exp\Big(-\sum_\ell\mathbb 1_\ell p'^{m_\ell}\Big)\le\prod_\ell\exp\{-(1-\e^{-1})p'^{m_\ell}/2\}=0,
+\]
+because $\sum_\ell p'^{m_\ell}\ge\sum_\ell\exp\{-c'M_\ell(\eta)\}=\infty$. For an estimator $\hat T_n$, let the decision for epoch $\ell$ be the value of $\vartheta_\ell$ for which $f_\ell\vartheta_\ell$ is nearer to $2\hat T_{2N}-\hat T_N$. Given the bits and the seed, errors in different epochs are independent, because only the independent posterior parameters remain random, and their conditional probabilities have a divergent sum. Hence errors occur infinitely often almost surely. The two alternatives differ by at least $\eta(1-p')$, so consistency would force eventual correctness. Integrating over the prior, consistency has probability zero for almost every fixed parameter sequence. This also rules out (iv): take the midpoint of the confidence sequence as the estimator, with an arbitrary finite centre for empty or unbounded intervals. On the coverage event, whose probability is positive, shrinking diameters would make it consistent.
+
+\section{Reproduction}\label{app:repro}
+From the \texttt{code} folder, with Python 3.12, NumPy 2.3.5, SciPy 1.17.0, mpmath 1.3.0 and Matplotlib 3.10.7:
+\texttt{python check\_exact.py} (about one second), \texttt{python weather\_replay.py --fetch DIR} (downloads 20 files of about 1.5 MB each and checks their hashes, then about 12 seconds), \texttt{python figure.py}, and \texttt{python lagged\_forecast.py --demo}. The check scripts refuse to run under \texttt{python -O}. Outputs are rounded to six significant figures so that replays are byte-identical across platforms.
+
+\begin{thebibliography}{99}\raggedright\small
+\bibitem{AHZ} Arnold, S., Henzi, A., \& Ziegel, J. F. (2023). Sequentially valid tests for forecast calibration. \emph{The Annals of Applied Statistics, 17}(3), 1909--1935. \url{https://doi.org/10.1214/22-AOAS1697}
+\bibitem{CR} Choe, Y. J., \& Ramdas, A. (2024). Comparing sequential forecasters. \emph{Operations Research, 72}(4), 1368--1387. \url{https://doi.org/10.1287/opre.2021.0792}. Lagged-forecast material and EC equation numbers from the online supplement (e-companion), Section~EC.5, pp.~ec15--ec21. Parenthetical equation numbers refer to the author manuscript, arXiv:2110.00115v6 (9 November 2023), Appendix~E, \url{https://arxiv.org/abs/2110.00115v6}
+\bibitem{CR26} Choe, Y. J., \& Ramdas, A. (2026). Combining evidence across filtrations. \emph{Journal of the Royal Statistical Society Series B: Statistical Methodology, 88}(4), 1492--1514. \url{https://doi.org/10.1093/jrsssb/qkag058}
+\bibitem{ccsoft} Choe, Y. J., \& Ramdas, A. \emph{comparecast} (Version 1.0.0) [Python package]. \url{https://github.com/yjchoe/ComparingForecasters}
+\bibitem{data} Choe, Y. J., \& Ramdas, A. \emph{ComparingForecasters}: replication material, precipitation forecasts (\texttt{eprob/replication\_material/precip\_fcs}, branch \texttt{release}). \url{https://github.com/yjchoe/ComparingForecasters}
+\bibitem{DM} Diebold, F. X., \& Mariano, R. S. (1995). Comparing predictive accuracy. \emph{Journal of Business \& Economic Statistics, 13}(3), 253--263. \url{https://doi.org/10.1080/07350015.1995.10524599}
+\bibitem{DH} Duchi, J., \& Haque, S. (2024). An information-theoretic lower bound in time-uniform estimation. \emph{Proceedings of Machine Learning Research, 247}, 1486--1500. \url{https://proceedings.mlr.press/v247/duchi24a.html}
+\bibitem{EPsplit} Evidence Press (2026). The recomputed split likelihood-ratio interval is not a confidence sequence. \url{https://doi.org/10.5281/zenodo.23856728}
+\bibitem{EPover} Evidence Press (2026). No single e-process serves every confidence level within a bounded number of observations of the optimal test. \url{https://doi.org/10.5281/zenodo.24906384}
+\bibitem{GW} Giacomini, R., \& White, H. (2006). Tests of conditional predictive ability. \emph{Econometrica, 74}(6), 1545--1578. \url{https://doi.org/10.1111/j.1468-0262.2006.00718.x}
+\bibitem{HZ} Henzi, A., \& Ziegel, J. F. (2022). Valid sequential inference on probability forecast performance. \emph{Biometrika, 109}(3), 647--663. \url{https://doi.org/10.1093/biomet/asab047}
+\bibitem{HZc} Henzi, A., \& Ziegel, J. F. (2022). Correction to: `Valid sequential inference on probability forecast performance'. \emph{Biometrika, 109}(4), 1181--1182. \url{https://doi.org/10.1093/biomet/asac043}
+\bibitem{HZG} Henzi, A., Ziegel, J. F., \& Gneiting, T. (2021). Isotonic distributional regression. \emph{Journal of the Royal Statistical Society Series B: Statistical Methodology, 83}(5), 963--993. \url{https://doi.org/10.1111/rssb.12450}
+\bibitem{H} Howard, S. R., Ramdas, A., McAuliffe, J., \& Sekhon, J. (2021). Time-uniform, nonparametric, nonasymptotic confidence sequences. \emph{The Annals of Statistics, 49}(2), 1055--1080. \url{https://doi.org/10.1214/20-AOS1991}
+\bibitem{J} Janson, S. (2004). Large deviations for sums of partly dependent random variables. \emph{Random Structures \& Algorithms, 24}(3), 234--248. \url{https://doi.org/10.1002/rsa.20008}
+\bibitem{Lai} Lai, T. L. (1976). On confidence sequences. \emph{The Annals of Statistics, 4}(2), 265--280. \url{https://doi.org/10.1214/aos/1176343406}
+\bibitem{RGVS} Ramdas, A., Grünwald, P., Vovk, V., \& Shafer, G. (2023). Game-theoretic statistics and safe anytime-valid inference. \emph{Statistical Science, 38}(4), 576--601. \url{https://doi.org/10.1214/23-STS894}
+\bibitem{seq} Alasgarli, A. (2026). \emph{seqcomp} (Version 0.3.0) [R package]. \url{https://cran.r-project.org/package=seqcomp}
+\bibitem{V} Vovk, V. (2026). A law of large numbers for predicting several steps ahead. \emph{Statistics \& Probability Letters, 236}, 110785. \url{https://doi.org/10.1016/j.spl.2026.110785}. Theorem, remark and section numbers follow arXiv:2508.17507v2.
+\bibitem{VW} Vovk, V., \& Wang, R. (2020). Combining $p$-values via averaging. \emph{Biometrika, 107}(4), 791--808. \url{https://doi.org/10.1093/biomet/asaa027}
+\bibitem{VW21} Vovk, V., \& Wang, R. (2021). E-values: Calibration, combination and applications. \emph{The Annals of Statistics, 49}(3), 1736--1754. \url{https://doi.org/10.1214/20-AOS2020}
+\bibitem{WSR} Waudby-Smith, I., \& Ramdas, A. (2024). Estimating means of bounded random variables by betting. \emph{Journal of the Royal Statistical Society Series B: Statistical Methodology, 86}(1), 1--27. \url{https://doi.org/10.1093/jrsssb/qkad009}
+\end{thebibliography}
+\end{document}

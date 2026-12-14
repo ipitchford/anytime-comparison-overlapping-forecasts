@@ -1,0 +1,55 @@
+== 1. Separate-maxima p-process under the weak null, every lag ==
+h=2 lambda=0.1 eps=1/2 K=2 m=101 issues=610 min peak=4.64394 p_sep=0.00961971
+h=2 lambda=0.5 eps=1/2 K=2 m=44 issues=268 min peak=4.62614 p_sep=0.00979246
+h=2 lambda=0.9 eps=1/2 K=9 m=55 issues=1104 min peak=4.66381 p_sep=0.00943048
+h=3 lambda=0.1 eps=1/2 K=2 m=101 issues=1218 min peak=4.64394 p_sep=0.00961971
+h=3 lambda=0.5 eps=1/2 K=2 m=44 issues=534 min peak=4.62614 p_sep=0.00979246
+h=3 lambda=0.9 eps=1/2 K=9 m=55 issues=1821 min peak=4.66381 p_sep=0.00943048
+h=4 lambda=0.1 eps=1/2 K=2 m=101 issues=2028 min peak=4.64394 p_sep=0.00961971
+h=4 lambda=0.5 eps=1/2 K=2 m=44 issues=888 min peak=4.62614 p_sep=0.00979246
+h=4 lambda=0.9 eps=1/2 K=9 m=55 issues=2648 min peak=4.66381 p_sep=0.00943048
+h=5 lambda=0.1 eps=1/2 K=2 m=101 issues=3040 min peak=4.64394 p_sep=0.00961971
+h=5 lambda=0.5 eps=1/2 K=2 m=44 issues=1330 min peak=4.62614 p_sep=0.00979246
+h=5 lambda=0.9 eps=1/2 K=9 m=55 issues=3585 min peak=4.66381 p_sep=0.00943048
+h=6 lambda=0.1 eps=1/2 K=2 m=101 issues=4254 min peak=4.64394 p_sep=0.00961971
+h=6 lambda=0.5 eps=1/2 K=2 m=44 issues=1860 min peak=4.62614 p_sep=0.00979246
+h=6 lambda=0.9 eps=1/2 K=9 m=55 issues=4632 min peak=4.66381 p_sep=0.00943048
+all prefix sums <= 0; peaks equal mA-B, m(KA-B), mA,...; p_sep <= 0.01 with certainty at the stated length
+== 2. Original h=2 example (lambda=1/2, c=1, gamma=0) ==
+m=20 issues=164 peaks=4.03426,5.83877 p_sep=0.0176987 calibrated=3.16228
+m=100 issues=804 peaks=20.1713,30.387 p_sep=1.73663e-09 calibrated=1415220.0
+m=20 transcription comparecast-style p=0.0176987 e=3.16228; seqcomp-style p=0.0371827 e=2.08572
+m=100 transcription comparecast-style p=1e-07 e=38477.3; seqcomp-style p=1e-07 e=38492.1
+== 3. Noisy h=2 example: outcomes with success probability 0.9 / 0.1 at +/- positions ==
+m=50: rejections at alpha=0.05 in 199/200 runs
+m=200: rejections at alpha=0.05 in 200/200 runs
+m=800: rejections at alpha=0.05 in 200/200 runs
+== 4. Pending factor ==
+two-point example: expected stopped value without K = 1.05306 (> 1)
+h=2 T=10 lambda=0.3: sup_tau E[L_tau] without K = 1.07544, with K = 1.0
+h=2 T=10 lambda=0.5: sup_tau E[L_tau] without K = 1.1184, with K = 1.0
+h=2 T=10 lambda=0.9: sup_tau E[L_tau] without K = 1.05358, with K = 1.0
+h=3 T=9 lambda=0.3: sup_tau E[L_tau] without K = 1.07648, with K = 1.0
+h=3 T=9 lambda=0.5: sup_tau E[L_tau] without K = 1.10231, with K = 1.0
+h=3 T=9 lambda=0.9: sup_tau E[L_tau] without K = 1.03475, with K = 1.0
+== 5. Exact variance proxy for intervals {1},{1,2},{2} with unit scales ==
+C_* = 5.8284271 = 3+2*sqrt(2); equal weights give 6; brute force 5.8284271
+== 6. Fixed-time bound (9): exact tails of the block construction ==
+h=2 m=10 alpha=0.1: exact tail 0.0214844
+h=2 m=10 alpha=0.01: exact tail 0.0
+h=2 m=40 alpha=0.1: exact tail 0.016589
+h=2 m=40 alpha=0.01: exact tail 0.000679548
+h=2 m=160 alpha=0.1: exact tail 0.014001
+h=2 m=160 alpha=0.01: exact tail 0.00112291
+h=5 m=10 alpha=0.1: exact tail 0.0214844
+h=5 m=10 alpha=0.01: exact tail 0.0
+h=5 m=40 alpha=0.1: exact tail 0.016589
+h=5 m=40 alpha=0.01: exact tail 0.000679548
+h=5 m=160 alpha=0.1: exact tail 0.014001
+h=5 m=160 alpha=0.01: exact tail 0.00112291
+== 7. Profile-sharp constant versus equal-weight pooling (h=2) ==
+variance ratio 1:1  sum sqrt(V_k)/sqrt(h*V) = 1.0
+variance ratio 3:1  sum sqrt(V_k)/sqrt(h*V) = 0.9659
+variance ratio 9:1  sum sqrt(V_k)/sqrt(h*V) = 0.8944
+variance ratio 100:1  sum sqrt(V_k)/sqrt(h*V) = 0.774
+all assertions passed

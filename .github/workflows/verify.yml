@@ -1,0 +1,81 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      MPLBACKEND: "Agg"
+      UVR: "uv run --no-project --python 3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.10.4"
+      - name: Digests
+        run: sha256sum -c SHA256SUMS
+      - name: Run the four scripts as in README.md (assertions enabled)
+        run: |
+          set -euo pipefail
+          cd code
+          $UVR --with numpy==2.3.5 --with scipy==1.17.0 --with mpmath==1.3.0 python3 -I -B check_exact.py > ../outputs/check_exact.txt
+          $UVR --with numpy==2.3.5 --with scipy==1.17.0 python3 -I -B weather_replay.py --fetch "$RUNNER_TEMP/weather-raw" > ../outputs/weather_replay.txt
+          $UVR --with numpy==2.3.5 --with matplotlib==3.10.7 python3 -I -B figure.py
+          $UVR python3 -I -B lagged_forecast.py --demo > ../outputs/lagged_forecast_demo.csv
+          head -c 5 ../figures/fig_weather.pdf | grep -q '%PDF-'
+      - name: Compare outputs with the stored files (exact, else declared tolerance)
+        run: |
+          set -euo pipefail
+          git diff --stat || true
+          cat > "$RUNNER_TEMP/compare.py" <<'EOF'
+          import re, subprocess
+          NUM = re.compile(r"-?\d+\.\d+(?:e[-+]?\d+)?")
+          FLT = re.compile(r"-?\d+(?:\.\d+)?(?:e[-+]?\d+)?")
+          ROUNDED = ["outputs/check_exact.txt", "outputs/weather_replay.txt", "outputs/weather_summary.csv", "outputs/weather_path.csv"]
+          UNROUNDED = ["outputs/lagged_forecast_demo.csv"]
+          def ulp(s):
+              mant, _, exp = s.lower().partition("e")
+              return 10.0 ** (-len(mant.split(".")[1]) + (int(exp) if exp else 0))
+          exact = 0
+          for f in ROUNDED + UNROUNDED:
+              new = open(f).read()
+              old = subprocess.run(["git", "show", "HEAD:" + f], capture_output=True, text=True, check=True).stdout
+              if new == old:
+                  exact += 1; continue
+              a, b = old.splitlines(), new.splitlines()
+              assert len(a) == len(b), f"{f}: line count differs"
+              rx = NUM if f in ROUNDED else FLT
+              for x, y in zip(a, b):
+                  assert rx.sub("#", x) == rx.sub("#", y), f"{f}: text differs: {x!r} / {y!r}"
+                  for u, v in zip(rx.findall(x), rx.findall(y)):
+                      if f in ROUNDED:
+                          assert abs(float(u) - float(v)) <= 2 * max(ulp(u), ulp(v)) + 1e-300, f"{f}: {u} vs {v} beyond two units in the last digit"
+                      else:
+                          assert abs(float(u) - float(v)) <= 1e-9 * max(1.0, abs(float(u))), f"{f}: {u} vs {v} beyond relative 1e-9"
+              print(f"{f}: within the declared tolerance (not byte-identical)")
+          print(f"{exact} of {len(ROUNDED + UNROUNDED)} outputs byte-identical; the rest within the declared tolerance")
+          EOF
+          uv run --no-project --python 3.12 python3 -I -B "$RUNNER_TEMP/compare.py"
+          git diff --quiet -- figures/fig_weather.pdf && echo "fig_weather.pdf byte-identical" || echo "fig_weather.pdf regenerated (compared byte for byte only in the local release replay)"
+          git checkout -- outputs figures
+          test -z "$(git status --porcelain)"
+      - name: Check scripts refuse python -O
+        run: |
+          set -uo pipefail
+          cd code
+          for f in check_exact weather_replay; do
+            if $UVR --with numpy==2.3.5 --with scipy==1.17.0 --with mpmath==1.3.0 python3 -I -B -O "$f.py" --weather "$RUNNER_TEMP/none" > "$RUNNER_TEMP/O-$f.txt" 2>&1; then echo "$f.py ran under -O"; exit 1; fi
+            grep -q "Refusing to run with python -O" "$RUNNER_TEMP/O-$f.txt"
+          done
+          echo "both check scripts refuse python -O"

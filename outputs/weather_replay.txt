@@ -1,0 +1,13 @@
+comparisons 60 records (one pair, rho=1) 31305 calendar gaps 1490
+percent width reduction of pooled versus split (median over the 12 comparisons per lead), rho=1
+lead planned_end monitoring_open_known monitoring_open_unknown over_time_open_known min_profile_ratio
+1 0 0 0 0 1
+2 7.48267 6.62574 -3.17516 6.78172 0.999443
+3 11.6927 10.1417 0.981254 10.3861 0.999589
+4 14.5353 12.6331 3.80667 12.907 0.999159
+5 16.7546 14.315 5.97151 14.8147 0.999104
+rho 0.25 delayed comparisons 48 median planned end 11.7625 median monitoring open known 9.94868 median monitoring open unknown 2.04067 intervals excluding zero at end 0
+rho 1.0 delayed comparisons 48 median planned end 13.2164 median monitoring open known 11.5048 median monitoring open unknown 2.29724 intervals excluding zero at end 0
+rho 4.0 delayed comparisons 48 median planned end 14.5078 median monitoring open known 12.9581 median monitoring open unknown 2.55235 intervals excluding zero at end 0
+rho=1 comparisons whose final interval excludes zero: [('Brussels', 1, 'idr', 'hclr_noscale', '0.0110222', '0.0102039'), ('Frankfurt', 1, 'hclr', 'hclr_noscale', '0.0029227', '0.00271588')]
+London lead 5 hclr vs idr: mean 0.00486771 end pooled 0.0251627 end split 0.0300971 monitoring pooled 0.0259875 monitoring split 0.0301697

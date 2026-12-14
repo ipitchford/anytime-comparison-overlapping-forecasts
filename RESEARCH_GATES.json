@@ -1,0 +1,223 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 14 December 2026 for 0.1.0-candidate from the internal domain review and its source log (14 December 2026), the rating-free REVIEW.md and Sections 1, 3, 9 and 10 of the paper. The Evidence Press catalogue (https://evidencepress.org/feed.json, checked 14 December 2026, 401 items) holds no release on overlapping forecast horizons, the weak null or delay schedules; two earlier releases on sharpness of anytime-valid procedures are cited. It records scrutiny performed, not historical priority; a negative search is not proof of novelty.",
+ "contributionMap": [
+  {
+   "claim": "Proposition 1: for every lag h >= 2 and every fixed tilt 0 < lambda < 1/c there is a deterministic family of laws satisfying the weak null under which the weak-null p-process (EC.68) of the Choe-Ramdas online supplement ((94) in arXiv:2110.00115v6) and its calibrated e-process (EC.69) reject with certainty; the same aggregation in two software options (source transcriptions)",
+   "unit": "statement",
+   "paperLocation": "Section 3, Table 3",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "Crossref metadata for every cited DOI; arXiv primary texts of 2110.00115 (versions 1 to 6), 2402.09698v5, 2508.17507v2, 2006.11170v2, 2404.18678v4 and 2603.25971v2; the Operations Research online supplement of Choe and Ramdas (Section EC.5); the comparecast and seqcomp source code; the Evidence Press catalogue (feed.json, 401 items); internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "weak null for lagged (multi-step) forecast comparison; separate running maxima over residue streams; anytime-valid p-processes and e-processes for overlapping forecast horizons"
+    }
+   ],
+   "closestPriorWork": "Choe and Ramdas 2024 (Operations Research 72(4), online supplement Section EC.5; arXiv:2110.00115v6 Appendix E), which define the construction; Henzi and Ziegel 2022 and correction (stopping-time issue for lagged averages); Choe and Ramdas 2026 (period-wise null)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "the supplement and arXiv v6 print the same construction (compared symbol by symbol on 14 December 2026); the period-wise null, one-step results and (EC.67) are not concerned; neutral wording, no priority claim"
+  },
+  {
+   "claim": "Theorem 2 and Corollary 4: pooled supermartingale with per-stream weights and an explicit floor for open forecasts; confidence sequence and weak-null e-process valid at every stopping time under arbitrary dependence",
+   "unit": "statement",
+   "paperLocation": "Section 4",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "Arnold, Henzi and Ziegel 2023; Henzi and Ziegel 2022 and its correction; Choe and Ramdas arXiv:2110.00115v6 Appendix E and arXiv:2402.09698v5 Section 5.2; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "averaging e-processes over residue streams for lagged forecasts; pending or open bets in sequential tests; geometric-mean combination with per-stream weights"
+    }
+   ],
+   "closestPriorWork": "Arnold, Henzi and Ziegel 2023 and Choe and Ramdas 2024 (averaging over residue streams); Henzi and Ziegel 2022 correction (waiting h-1 periods); Howard et al. 2021 (sub-psi boundaries)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "averaging over streams is credited to the cited work; the geometric-mean exponent with per-stream weights and the pending floor are the stated new parts"
+  },
+  {
+   "claim": "Theorems 5 and 7 and Lemma 6: the sharp worst-case leading width (sum_k sqrt(V^(k))) sqrt(2 log log V) on the iterated-logarithm scale for every residue profile, attained by the split procedure and a weighted pooled version; equal weights attain it only for balanced streams; lower bound over all interval procedures with data-dependent centres",
+   "unit": "statement",
+   "paperLocation": "Section 5, Appendix A.1-A.2",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "Crossref and arXiv; Howard et al. 2021, Waudby-Smith and Ramdas 2024, Duchi and Haque 2024 (PMLR 247), Kirichenko and Grünwald arXiv:2006.11170v2 read; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "sharp constant in law-of-the-iterated-logarithm lower bounds for confidence sequences and adapted estimators; time-uniform lower bounds"
+    }
+   ],
+   "closestPriorWork": "Duchi and Haque 2024 and Kirichenko and Grünwald (log log rate up to constants); Howard et al. 2021; Vovk 2026 Proposition 5 (block construction)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "worst case over dependence only; the split procedure reaching the constant is noted as simple; no claim that the Bernoulli lemma is historically new"
+  },
+  {
+   "claim": "Theorems 8, 10 and 11 and Corollary 9: exact worst-case variance proxy for deterministic delay schedules (3 + 2 sqrt 2 in the worked example against 6 for equal weights), coefficient 2 in the fixed-time bound with matching lower bound, strong-law criterion for growing delays, and exact learnability condition",
+   "unit": "statement",
+   "paperLocation": "Section 6, Appendix A.3",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "Vovk arXiv:2508.17507v2 (Theorem 1, Remark 4, Proposition 5, Section 5) read; Janson 2004; Crossref; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "fixed-time and strong-law bounds for predicting several steps ahead; irregular and growing delays; fractional colouring of dependency graphs"
+    }
+   ],
+   "closestPriorWork": "Vovk 2026 (Theorem 1 with factor 8, Remark 4 noting the factor can approach 2 for restricted levels, open questions in Section 5); Janson 2004 (fractional colouring)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "Vovk's Remark 4 is acknowledged; the exact coefficient 2 for all levels with N in place of N + K and its lower bound are the contribution"
+  },
+  {
+   "claim": "Section 7: replay on 20 public precipitation-forecast files; pooling narrows 95% intervals by a median of 11.5% during monitoring at leads 2-5; no delayed final interval excludes zero",
+   "unit": "identification",
+   "paperLocation": "Section 7, Table 4, Figure 1",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "Crossref metadata for every cited DOI; arXiv primary texts of 2110.00115 (versions 1 to 6), 2402.09698v5, 2508.17507v2, 2006.11170v2, 2404.18678v4 and 2603.25971v2; the Operations Research online supplement of Choe and Ramdas (Section EC.5); the comparecast and seqcomp source code; the Evidence Press catalogue (feed.json, 401 items); internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "weak null for lagged (multi-step) forecast comparison; separate running maxima over residue streams; anytime-valid p-processes and e-processes for overlapping forecast horizons"
+    }
+   ],
+   "closestPriorWork": "Choe and Ramdas replication material and the Henzi-Ziegel case study (Henzi, Ziegel and Gneiting 2021 data)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the data and forecasts are third-party and credited; the comparison is descriptive"
+  },
+  {
+   "claim": "Method: a pooled geometric-mean supermartingale over interleaved streams with a deterministic floor for forecasts still open, combined with a block (repeated-outcome) lower-bound construction that pins the worst-case constant",
+   "unit": "method",
+   "paperLocation": "Sections 2, 4 and 5",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "Arnold, Henzi and Ziegel 2023; Henzi and Ziegel 2022 and its correction; Choe and Ramdas arXiv:2110.00115v6 Appendix E and arXiv:2402.09698v5 Section 5.2; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "averaging e-processes over residue streams for lagged forecasts; pending or open bets in sequential tests; geometric-mean combination with per-stream weights"
+    },
+    {
+     "date": "2026-12-14",
+     "corpus": "Crossref and arXiv; Howard et al. 2021, Waudby-Smith and Ramdas 2024, Duchi and Haque 2024 (PMLR 247), Kirichenko and Grünwald arXiv:2006.11170v2 read; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "sharp constant in law-of-the-iterated-logarithm lower bounds for confidence sequences and adapted estimators; time-uniform lower bounds"
+    }
+   ],
+   "closestPriorWork": "Arnold, Henzi and Ziegel 2023; Choe and Ramdas 2024 and 2026; Vovk 2026 Proposition 5; Howard et al. 2021",
+   "verdict": "partially-known-cited",
+   "verdictNote": "components are credited; their combination for overlapping horizons is the contribution; no priority claim"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "Y. J. Choe and A. Ramdas, Comparing sequential forecasters, Operations Research 72(4), 2024, online supplement Section EC.5, and arXiv:2110.00115v6 Appendix E",
+   "usedFor": "the weak null, offset sets, per-offset e-process, calibrator and Proposition EC.6 ((EC.41)-(EC.50), (EC.67)-(EC.69); (67)-(76), (93)-(95))",
+   "readWhat": "Section EC.5 of the online supplement (pp. ec15-ec21) compared symbol by symbol with Appendix E of arXiv v6 (pp. 41-46)",
+   "evidenceLocator": "https://doi.org/10.1287/opre.2021.0792",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "V. Vovk, A law of large numbers for predicting several steps ahead, Statistics and Probability Letters 236, 2026 (arXiv:2508.17507v2)",
+   "usedFor": "Theorem 1, Remark 4, Proposition 5 and the open questions of Section 5",
+   "readWhat": "arXiv:2508.17507v2, all sections",
+   "evidenceLocator": "https://doi.org/10.1016/j.spl.2026.110785",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "Y. J. Choe and A. Ramdas, Combining evidence across filtrations, JRSS B 88(4), 2026 (arXiv:2402.09698v5)",
+   "usedFor": "period-wise null for h-step forecasts and credit to Arnold et al.",
+   "readWhat": "Section 5.2 and Appendix H.2 of arXiv:2402.09698v5",
+   "evidenceLocator": "https://doi.org/10.1093/jrsssb/qkag058",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "A. Kirichenko and P. Grünwald, Minimax rates without the fixed sample size assumption, arXiv:2006.11170v2",
+   "usedFor": "comparison for the iterated-logarithm lower bound (rate without sharp constant)",
+   "readWhat": "arXiv:2006.11170v2, main results",
+   "evidenceLocator": "https://arxiv.org/abs/2006.11170",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "J. Duchi and S. Haque, An information-theoretic lower bound in time-uniform estimation, PMLR 247, 2024",
+   "usedFor": "comparison for the lower bound (tight up to constants)",
+   "readWhat": "proceedings page and abstract",
+   "evidenceLocator": "https://proceedings.mlr.press/v247/duchi24a.html",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "comparecast 1.0.0 (Python) and seqcomp 0.3.0 (R) source code",
+   "usedFor": "transcriptions of the weak-null aggregation (eprocess_expm with lagged_null=\"w\"; eprocess_lag with null=\"w\")",
+   "readWhat": "source of the named functions (transcribed, not executed)",
+   "evidenceLocator": "https://github.com/yjchoe/ComparingForecasters",
+   "date": "2026-12-14"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "The width results are worst-case over dependence and asymptotic on the iterated-logarithm scale; the lower-bound family repeats one outcome across a block",
+   "closingQuestion": "Can a valid procedure beat the profile constant on laws closer to independence, for example by using cross-stream residual products?",
+   "triedOrSearched": "stated in Sections 1 and 9 and REVIEW.md (open points)",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "needs new assumptions and arguments",
+   "whyNotClosedNow": "outside the worst-case question posed"
+  },
+  {
+   "limitation": "The weighted pooled procedure of Theorem 5(b) is stated with a dense grid of weights; its finite-sample calibration is not studied, and the supplied tool implements equal weights only",
+   "closingQuestion": "How should the weight grid be chosen at practical sample sizes?",
+   "triedOrSearched": "stated in Section 9; the split procedure is recommended for unbalanced streams",
+   "estimatedCost": "days of simulation and design",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "design study beyond this note",
+   "whyNotClosedNow": "not load-bearing for any theorem"
+  },
+  {
+   "limitation": "Statements about comparecast 1.0.0 and seqcomp 0.3.0 rest on transcriptions of their source code, not on runs of the installed packages",
+   "closingQuestion": "Do the installed packages produce the transcribed values?",
+   "triedOrSearched": "formulae transcribed from source; Proposition 1 does not depend on software",
+   "estimatedCost": "under an hour",
+   "cheap": true,
+   "decision": "OPEN",
+   "reasonOpen": "the paper states the boundary explicitly",
+   "whyNotClosedNow": "the proposition does not depend on software; the note makes no claim about package runs"
+  },
+  {
+   "limitation": "Theorem 11 is an existence result; implementing its confidence sequence for an infinite schedule needs explicit tail bounds",
+   "closingQuestion": "Are there computable tail bounds for the construction?",
+   "triedOrSearched": "stated in Section 9 and REVIEW.md",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "needs new arguments",
+   "whyNotClosedNow": "outside the characterisation question"
+  },
+  {
+   "limitation": "The weather replay is retrospective and descriptive: availability times are not recorded, coverage applies to one prespecified comparison, and neither real-world coverage nor power is assessed",
+   "closingQuestion": "Would a prospective analysis with a fixed settlement calendar show the same widths?",
+   "triedOrSearched": "stated in Section 7",
+   "estimatedCost": "months of prospective data",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "needs prospective data",
+   "whyNotClosedNow": "outside this note"
+  },
+  {
+   "limitation": "Not peer reviewed; internal checks were AI-assisted; nothing is formalised in a proof assistant",
+   "closingQuestion": "Can a specialist referee confirm the proofs?",
+   "triedOrSearched": "five internal reviewer perspectives, three independent adversarial proof audits and exact or 50-digit computation",
+   "estimatedCost": "weeks of specialist reading",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "needs external refereeing",
+   "whyNotClosedNow": "external review is outside this release"
+  }
+ ],
+ "extensionScout": {
+  "by": "review lead, with the internal AI-assisted review",
+  "date": "2026-12-14",
+  "proposals": [
+   "extend the counterexample from h = 2 to every lag and every fixed tilt",
+   "identify the sharp constant for every stream profile, not only balanced streams",
+   "compare pooled and split intervals like for like during monitoring on real data",
+   "cite the journal online supplement as the primary source and compare it with arXiv v6"
+  ],
+  "actions": [
+   "Proposition 1 and Table 3 (check_exact.py section 1)",
+   "Theorems 5 and 7 rebuilt around (sum_k sqrt(V^(k))) sqrt(2 log log V)",
+   "weather_replay.py inverts the pooled mixture with the open forecasts at every settlement (Table 4, Figure 1)",
+   "Section EC.5 compared symbol by symbol with arXiv v6 Appendix E; check_exact.py rerun unchanged"
+  ]
+ }
+}

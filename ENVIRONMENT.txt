@@ -1,0 +1,15 @@
+Environment
+Scripts (code/): CPython 3.12 with numpy 2.3.5, scipy 1.17.0, mpmath 1.3.0 and matplotlib 3.10.7, as listed in README.md
+("uv run --no-project --python 3.12 --with ..."); one thread (OMP, OpenBLAS, MKL, vecLib and NumExpr thread variables
+set to 1). check_exact.py and weather_replay.py refuse to run under python -O, because their assertions are the checks.
+weather_replay.py downloads 20 public files (about 30 MB) from the replication material of Choe and Ramdas and checks
+their Git blob hashes (data/forecast-blobs.csv); the files are not redistributed. Paper: pdfLaTeX (TeX Live), three
+passes of manuscript.tex from the top folder (it reads figures/fig_weather.pdf). Not formalised: there are no Lean or
+other proof-assistant files in this release.
+Release replay (14 December 2026, macOS on Apple silicon, one thread): Installed 13 packages in 114ms; uv 0.10.4.
+All four scripts were run from code/ as in README.md; every output, including the regenerated figure, equalled the
+stored copy byte for byte (REPLAY_RECEIPT.md).
+CI: GitHub runner ubuntu-24.04 with uv 0.10.4 and the same CPython 3.12 package set. It checks SHA256SUMS; runs all four
+scripts from code/ (weather_replay.py with a fresh download); compares every regenerated output with the stored copy, exactly where possible and otherwise with a declared tolerance: in the six-significant-figure outputs (check_exact.txt, weather_replay.txt, weather_summary.csv, weather_path.csv) a number with a decimal point may differ by at most two units in its last printed digit, and all other text must match exactly; in the unrounded illustration lagged_forecast_demo.csv numbers may differ by a relative 1e-9 (Linux and macOS maths libraries may round the last digit differently). The figure PDF is compared byte for byte only in
+the local release replay; CI checks that it is regenerated. CI also checks that check_exact.py and weather_replay.py
+refuse python -O. No compared output contains a timing line. Not a locked container.

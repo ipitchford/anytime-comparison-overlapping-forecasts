@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using these metadata."
+type: software
+title: "Anytime comparison of overlapping forecasts: valid monitoring when forecasts are scored days after they are made"
+abstract: "Unrefereed research candidate. Two forecasters predict an event h days ahead, every day. Each prediction is scored only when its event resolves, so at any moment h − 1 predictions are still open and the daily score differences overlap. Anytime-valid methods (confidence sequences and e-processes) let an analyst watch a running comparison and stop whenever the evidence is clear, with an interval that stays valid however long the monitoring lasts. For one-step forecasts such methods are routine (Henzi and Ziegel; Choe and Ramdas). This paper studies the overlapping case and the weak null about the average advantage over all issue days, which Choe and Ramdas (Operations Research, 2024) also posed. Proposition 1: the weak-null p-process (EC.68) printed in the online supplement of Choe and Ramdas (equation (94) of arXiv:2110.00115v6; the two versions print the same construction) keeps separate running maxima for the h daily streams. For every lag h ≥ 2 and every fixed tilt there is a deterministic family of null laws under which this p-process, and its calibrated e-process (EC.69), can reject with certainty. With h = 2 and tilt 1/2 the p-value is 0.0176987 after 164 issues; the period-wise null, the one-step results and the minimum (EC.67) are different statistics and are not concerned. Theorem 2 and Corollary 4: a pooled confidence sequence with an explicit allowance for the forecasts still open is valid at every stopping time under arbitrary dependence, with no unknown inputs. Theorems 5 and 7 and Lemma 6: on the scale of the law of the iterated logarithm the best worst-case leading width is (Σ_k √V^(k)) √(2 log log V), where V^(k) is the accumulated squared residual in daily stream k. Equal-weight pooling attains it only when the streams are balanced; splitting the error budget across streams, or a weighted pooled version, attains it always. Theorems 8, 10 and 11 and Corollary 9: for irregular deterministic delays, the exact worst-case variance proxy (for example 3 + 2√2 = 5.8284271 against 6 for equal weights), the coefficient 2 in Vovk's fixed-time bound with a matching lower bound, a strong-law criterion for growing delays, and an exact condition for when any method can learn the expected performance (an existence result). Section 7: on archived probability-of-precipitation forecasts for four European airports and leads of 1–5 days (20 public files; 31,305 records per method pair), pooling narrowed 95% intervals by a median of 11.5% during daily monitoring at leads of 2–5 days (6.63% to 14.32% by lead). Almost all of this comes from not splitting the error level α into h parts. No delayed comparison's final interval excluded zero. Scope: The width results are worst-case over dependence and asymptotic on the iterated-logarithm scale. The finite-sample calibration of the weighted pooled procedure is not studied, and the supplied tool implements equal weights only. Statements about the comparecast 1.0.0 and seqcomp 0.3.0 software are transcriptions of their source code, not runs of the installed packages. Theorem 11 is an existence result. The weather replay is retrospective and descriptive; it assesses neither real-world coverage nor power. The third-party weather files are not redistributed; the package checks their Git blob hashes. Assurance: AI-assisted; internally checked, including independent adversarial proof audits and exact or 50-digit computation; not peer reviewed; not formalised in a proof assistant. At release the frozen package was replayed once from a fresh extraction: both check scripts, the weather replay (with a fresh download of the 20 input files) and the figure reproduced the stored outputs byte for byte, both check scripts refused to run under python -O, and three deliberately altered copies (the equal-weight constant 6 in place of 3 + 2√2; the negation of Proposition 1; one corrupted input hash) were rejected."
+authors:
+  - name: "Anonymous"
+version: "0.1.0-candidate"
+date-released: "2026-12-14"
+doi: "10.5281/zenodo.25215361"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25215361"
+    description: "This version"
+  - type: doi
+    value: "10.5281/zenodo.25215360"
+    description: "All versions (concept DOI)"
+repository-code: "https://github.com/ipitchford/anytime-comparison-overlapping-forecasts"
+url: "https://evidencepress.org/releases/anytime-comparison-overlapping-forecasts/"
+license:
+  - CC0-1.0
+  - MIT
+keywords:
+  - "anytime-valid inference"
+  - "confidence sequences"
+  - "e-processes"
+  - "forecast evaluation"
+  - "multi-step forecasts"
+  - "law of the iterated logarithm"
+  - "Brier score"
+  - "weather forecasts"
+  - "delayed feedback"
+preferred-citation:
+  type: article
+  title: "Anytime comparison of overlapping forecasts: valid monitoring when forecasts are scored days after they are made"
+  authors:
+    - name: "Anonymous"
+  year: 2026
+  doi: "10.5281/zenodo.25215361"
+  publisher:
+    name: "Zenodo"
+  notes: "Version 0.1.0-candidate; unrefereed"
